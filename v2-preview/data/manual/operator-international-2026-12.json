@@ -1559,6 +1559,12 @@
       "is_realtime": false,
       "operating_weekdays": [
         5
+      ],
+      "supersedes_service_ids": [
+        "zfbh-manual-sarajevo-capljina-2026-393-sarajevo-capljina"
+      ],
+      "supersedes_on_service_days_ids": [
+        "zfbh-manual-sarajevo-capljina-2026-721-sarajevo-capljina"
       ]
     },
     {
@@ -1617,6 +1623,9 @@
       "is_realtime": false,
       "operating_weekdays": [
         6
+      ],
+      "supersedes_on_service_days_ids": [
+        "zfbh-manual-sarajevo-capljina-2026-720-capljina-sarajevo"
       ]
     },
     {
@@ -1675,6 +1684,9 @@
       "is_realtime": false,
       "operating_weekdays": [
         0
+      ],
+      "supersedes_on_service_days_ids": [
+        "zfbh-manual-sarajevo-capljina-2026-723-sarajevo-capljina"
       ]
     },
     {
@@ -1733,6 +1745,9 @@
       "is_realtime": false,
       "operating_weekdays": [
         0
+      ],
+      "supersedes_on_service_days_ids": [
+        "zfbh-manual-sarajevo-capljina-2026-722-capljina-sarajevo"
       ]
     },
     {
@@ -1816,6 +1831,2426 @@
       "operating_from": "2026-12-12",
       "operating_until": "2026-12-12",
       "is_realtime": false
+    },
+    {
+      "service_id": "operator-beta-IC-540-2026-10-19",
+      "train_number": "IC 540",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "05:54",
+      "arrival": "07:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "05:54",
+          "departure": "05:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "06:02",
+          "departure": "06:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "06:33",
+          "departure": "06:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "06:41",
+          "departure": "06:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "07:03",
+          "departure": "07:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "07:14",
+          "departure": "07:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "07:28",
+          "departure": "07:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "7pf/O2wbAZI5d1zB4tTq1A"
+      ],
+      "operator_train_number": "12540"
+    },
+    {
+      "service_id": "operator-beta-IR-642-2026-10-19",
+      "train_number": "IR 642",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "06:57",
+      "arrival": "08:46",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "06:57",
+          "departure": "06:57",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "07:06",
+          "departure": "07:06",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "07:18",
+          "departure": "07:18",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "07:23",
+          "departure": "07:23",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Inđija",
+          "arrival": "07:28",
+          "departure": "07:28",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "07:48",
+          "departure": "07:49",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "08:04",
+          "departure": "08:04",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "08:11",
+          "departure": "08:11",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "08:20",
+          "departure": "08:20",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "08:28",
+          "departure": "08:28",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Žednik",
+          "arrival": "08:36",
+          "departure": "08:36",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Subotica",
+          "arrival": "08:46",
+          "departure": "08:46",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "v3n3/6u5694rrQCPIDbR6w"
+      ],
+      "operator_train_number": "12642"
+    },
+    {
+      "service_id": "operator-beta-IC-542-2026-10-19",
+      "train_number": "IC 542",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "07:54",
+      "arrival": "09:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "07:54",
+          "departure": "07:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "08:02",
+          "departure": "08:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "08:33",
+          "departure": "08:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "08:41",
+          "departure": "08:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "09:03",
+          "departure": "09:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "09:14",
+          "departure": "09:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "09:28",
+          "departure": "09:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "2v04ZWh2oAwjhRiRjNJ4oQ"
+      ],
+      "operator_train_number": "12542"
+    },
+    {
+      "service_id": "operator-beta-IC-544-2026-10-19",
+      "train_number": "IC 544",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "09:54",
+      "arrival": "11:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "09:54",
+          "departure": "09:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "10:02",
+          "departure": "10:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "10:33",
+          "departure": "10:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "10:41",
+          "departure": "10:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "11:03",
+          "departure": "11:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "11:14",
+          "departure": "11:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "11:28",
+          "departure": "11:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "QzjauFfGJ+5tNPndbRgu7g"
+      ],
+      "operator_train_number": "12544"
+    },
+    {
+      "service_id": "operator-beta-IR-646-2026-10-19",
+      "train_number": "IR 646",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "10:57",
+      "arrival": "12:46",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "10:57",
+          "departure": "10:57",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "11:06",
+          "departure": "11:06",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "11:18",
+          "departure": "11:18",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "11:23",
+          "departure": "11:23",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Inđija",
+          "arrival": "11:28",
+          "departure": "11:28",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "11:48",
+          "departure": "11:49",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "12:04",
+          "departure": "12:04",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "12:11",
+          "departure": "12:11",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "12:20",
+          "departure": "12:20",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "12:28",
+          "departure": "12:28",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Žednik",
+          "arrival": "12:36",
+          "departure": "12:36",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Subotica",
+          "arrival": "12:46",
+          "departure": "12:46",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "cHiO2yyekKqRpbUIZC2KWg"
+      ],
+      "operator_train_number": "12646"
+    },
+    {
+      "service_id": "operator-beta-IC-546-2026-10-19",
+      "train_number": "IC 546",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "11:54",
+      "arrival": "13:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "11:54",
+          "departure": "11:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "12:02",
+          "departure": "12:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "12:33",
+          "departure": "12:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "12:41",
+          "departure": "12:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "13:03",
+          "departure": "13:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "13:14",
+          "departure": "13:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "13:28",
+          "departure": "13:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "IcJbORXF23A5YWnp8WUYQQ"
+      ],
+      "operator_train_number": "12546"
+    },
+    {
+      "service_id": "operator-beta-IC-548-2026-10-19",
+      "train_number": "IC 548",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "13:54",
+      "arrival": "15:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "13:54",
+          "departure": "13:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "14:02",
+          "departure": "14:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "14:33",
+          "departure": "14:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "14:41",
+          "departure": "14:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "15:03",
+          "departure": "15:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "15:14",
+          "departure": "15:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "15:28",
+          "departure": "15:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "RRTd/FXrUwsBVBTT9ozGoA"
+      ],
+      "operator_train_number": "12548"
+    },
+    {
+      "service_id": "operator-beta-IR-650-2026-10-19",
+      "train_number": "IR 650",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "14:57",
+      "arrival": "16:46",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "14:57",
+          "departure": "14:57",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "15:06",
+          "departure": "15:06",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "15:18",
+          "departure": "15:18",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "15:23",
+          "departure": "15:23",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Inđija",
+          "arrival": "15:28",
+          "departure": "15:28",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "15:48",
+          "departure": "15:49",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "16:04",
+          "departure": "16:04",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "16:11",
+          "departure": "16:11",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "16:20",
+          "departure": "16:20",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "16:28",
+          "departure": "16:28",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Žednik",
+          "arrival": "16:36",
+          "departure": "16:36",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Subotica",
+          "arrival": "16:46",
+          "departure": "16:46",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "ucZNACinzc3+Z9SPrnXB6w"
+      ],
+      "operator_train_number": "12650"
+    },
+    {
+      "service_id": "operator-beta-IC-550-2026-10-19",
+      "train_number": "IC 550",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "15:54",
+      "arrival": "17:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "15:54",
+          "departure": "15:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "16:02",
+          "departure": "16:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "16:33",
+          "departure": "16:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "16:41",
+          "departure": "16:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "17:03",
+          "departure": "17:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "17:14",
+          "departure": "17:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "17:28",
+          "departure": "17:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "SteABfxI42okme2w4T5ltw"
+      ],
+      "operator_train_number": "12550"
+    },
+    {
+      "service_id": "operator-beta-IC-552-2026-10-19",
+      "train_number": "IC 552",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "17:54",
+      "arrival": "19:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "17:54",
+          "departure": "17:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "18:02",
+          "departure": "18:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "18:33",
+          "departure": "18:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "18:41",
+          "departure": "18:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "19:03",
+          "departure": "19:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "19:14",
+          "departure": "19:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "19:28",
+          "departure": "19:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "fQREzoKmYrLq39nteV9mGw"
+      ],
+      "operator_train_number": "12552"
+    },
+    {
+      "service_id": "operator-beta-IR-654-2026-10-19",
+      "train_number": "IR 654",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "18:57",
+      "arrival": "20:46",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "18:57",
+          "departure": "18:57",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "19:06",
+          "departure": "19:06",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "19:18",
+          "departure": "19:18",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "19:23",
+          "departure": "19:23",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Inđija",
+          "arrival": "19:28",
+          "departure": "19:28",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "19:48",
+          "departure": "19:49",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "20:04",
+          "departure": "20:04",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "20:11",
+          "departure": "20:11",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "20:20",
+          "departure": "20:20",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "20:28",
+          "departure": "20:28",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Žednik",
+          "arrival": "20:36",
+          "departure": "20:36",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Subotica",
+          "arrival": "20:46",
+          "departure": "20:46",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "39+fxC0ln/k91nibd3bAYA"
+      ],
+      "operator_train_number": "12654"
+    },
+    {
+      "service_id": "operator-beta-IC-554-2026-10-19",
+      "train_number": "IC 554",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "19:54",
+      "arrival": "21:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "19:54",
+          "departure": "19:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "20:02",
+          "departure": "20:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "20:33",
+          "departure": "20:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "20:41",
+          "departure": "20:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "21:03",
+          "departure": "21:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "21:14",
+          "departure": "21:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "21:28",
+          "departure": "21:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "9q4rOVVL5OHPpnNeH//o4Q"
+      ],
+      "operator_train_number": "12554"
+    },
+    {
+      "service_id": "operator-beta-IC-556-2026-10-19",
+      "train_number": "IC 556",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Beograd centar – Subotica",
+      "origin": "Beograd centar",
+      "destination": "Subotica",
+      "departure": "21:54",
+      "arrival": "23:28",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "21:54",
+          "departure": "21:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "22:02",
+          "departure": "22:02",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "22:33",
+          "departure": "22:33",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "22:41",
+          "departure": "22:42",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "23:03",
+          "departure": "23:03",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "23:14",
+          "departure": "23:14",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Subotica",
+          "arrival": "23:28",
+          "departure": "23:28",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "JHF83sDAwQ+vcp026rdi1g"
+      ],
+      "operator_train_number": "12556"
+    },
+    {
+      "service_id": "operator-beta-IR-641-2026-10-19",
+      "train_number": "IR 641",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "04:54",
+      "arrival": "06:44",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "04:54",
+          "departure": "04:54",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Žednik",
+          "arrival": "05:05",
+          "departure": "05:05",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "05:13",
+          "departure": "05:13",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "05:21",
+          "departure": "05:21",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "05:30",
+          "departure": "05:30",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "05:37",
+          "departure": "05:37",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "05:51",
+          "departure": "05:52",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Inđija",
+          "arrival": "06:13",
+          "departure": "06:13",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "06:18",
+          "departure": "06:18",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "06:23",
+          "departure": "06:23",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "06:36",
+          "departure": "06:36",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "06:44",
+          "departure": "06:44",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "R5kbsv2dkbFoavo5y5t0GQ"
+      ],
+      "operator_train_number": "12641"
+    },
+    {
+      "service_id": "operator-beta-IC-541-2026-10-19",
+      "train_number": "IC 541",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "05:51",
+      "arrival": "07:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "05:51",
+          "departure": "05:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "06:06",
+          "departure": "06:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "06:17",
+          "departure": "06:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "06:37",
+          "departure": "06:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "06:47",
+          "departure": "06:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "07:17",
+          "departure": "07:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "07:25",
+          "departure": "07:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "NdwsBAhUEIMZyw5Oc90ilA"
+      ],
+      "operator_train_number": "12541"
+    },
+    {
+      "service_id": "operator-beta-IC-543-2026-10-19",
+      "train_number": "IC 543",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "07:51",
+      "arrival": "09:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "07:51",
+          "departure": "07:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "08:06",
+          "departure": "08:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "08:17",
+          "departure": "08:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "08:37",
+          "departure": "08:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "08:47",
+          "departure": "08:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "09:17",
+          "departure": "09:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "09:25",
+          "departure": "09:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "fGBtOst0kpWv+rT2haZ+EQ"
+      ],
+      "operator_train_number": "12543"
+    },
+    {
+      "service_id": "operator-beta-IR-645-2026-10-19",
+      "train_number": "IR 645",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "08:54",
+      "arrival": "10:44",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "08:54",
+          "departure": "08:54",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Žednik",
+          "arrival": "09:05",
+          "departure": "09:05",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "09:13",
+          "departure": "09:13",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "09:21",
+          "departure": "09:21",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "09:30",
+          "departure": "09:30",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "09:37",
+          "departure": "09:37",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "09:51",
+          "departure": "09:52",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Inđija",
+          "arrival": "10:13",
+          "departure": "10:13",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "10:18",
+          "departure": "10:18",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "10:23",
+          "departure": "10:23",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "10:36",
+          "departure": "10:36",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "10:44",
+          "departure": "10:44",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "DhqH8aPll7ilE0Xz81t3zw"
+      ],
+      "operator_train_number": "12645"
+    },
+    {
+      "service_id": "operator-beta-IC-545-2026-10-19",
+      "train_number": "IC 545",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "09:51",
+      "arrival": "11:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "09:51",
+          "departure": "09:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "10:06",
+          "departure": "10:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "10:17",
+          "departure": "10:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "10:37",
+          "departure": "10:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "10:47",
+          "departure": "10:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "11:17",
+          "departure": "11:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "11:25",
+          "departure": "11:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "DC/EcfJNeNEzVF6msoyAng"
+      ],
+      "operator_train_number": "12545"
+    },
+    {
+      "service_id": "operator-beta-IC-547-2026-10-19",
+      "train_number": "IC 547",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "11:51",
+      "arrival": "13:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "11:51",
+          "departure": "11:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "12:06",
+          "departure": "12:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "12:17",
+          "departure": "12:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "12:37",
+          "departure": "12:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "12:47",
+          "departure": "12:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "13:17",
+          "departure": "13:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "13:25",
+          "departure": "13:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "1I7dziUAJhVjfvLf+aHaTA"
+      ],
+      "operator_train_number": "12547"
+    },
+    {
+      "service_id": "operator-beta-IR-649-2026-10-19",
+      "train_number": "IR 649",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "12:54",
+      "arrival": "14:44",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "12:54",
+          "departure": "12:54",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Žednik",
+          "arrival": "13:05",
+          "departure": "13:05",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "13:13",
+          "departure": "13:13",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "13:21",
+          "departure": "13:21",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "13:30",
+          "departure": "13:30",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "13:37",
+          "departure": "13:37",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "13:51",
+          "departure": "13:52",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Inđija",
+          "arrival": "14:13",
+          "departure": "14:13",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "14:18",
+          "departure": "14:18",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "14:23",
+          "departure": "14:23",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "14:36",
+          "departure": "14:36",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "14:44",
+          "departure": "14:44",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "EJF1kpwgMZoLYGZ7kWk7Vw"
+      ],
+      "operator_train_number": "12649"
+    },
+    {
+      "service_id": "operator-beta-IC-549-2026-10-19",
+      "train_number": "IC 549",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "13:51",
+      "arrival": "15:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "13:51",
+          "departure": "13:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "14:06",
+          "departure": "14:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "14:17",
+          "departure": "14:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "14:37",
+          "departure": "14:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "14:47",
+          "departure": "14:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "15:17",
+          "departure": "15:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "15:25",
+          "departure": "15:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "qE06yt7Wryx8bZH8mcBfIQ"
+      ],
+      "operator_train_number": "12549"
+    },
+    {
+      "service_id": "operator-beta-IC-551-2026-10-19",
+      "train_number": "IC 551",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "15:51",
+      "arrival": "17:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "15:51",
+          "departure": "15:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "16:06",
+          "departure": "16:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "16:17",
+          "departure": "16:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "16:37",
+          "departure": "16:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "16:47",
+          "departure": "16:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "17:17",
+          "departure": "17:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "17:25",
+          "departure": "17:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "xBq0ilX3sPC1NEtgmD6OFg"
+      ],
+      "operator_train_number": "12551"
+    },
+    {
+      "service_id": "operator-beta-IR-653-2026-10-19",
+      "train_number": "IR 653",
+      "operator": "Srbija Voz",
+      "train_type": "regional",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "16:54",
+      "arrival": "18:44",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "16:54",
+          "departure": "16:54",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Žednik",
+          "arrival": "17:05",
+          "departure": "17:05",
+          "latitude": 45.93987,
+          "longitude": 19.668324
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "17:13",
+          "departure": "17:13",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Lovćenac / Mali Iđoš",
+          "arrival": "17:21",
+          "departure": "17:21",
+          "latitude": 45.691788,
+          "longitude": 19.650692
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "17:30",
+          "departure": "17:30",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Zmajevo",
+          "arrival": "17:37",
+          "departure": "17:37",
+          "latitude": 45.45995,
+          "longitude": 19.673567
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "17:51",
+          "departure": "17:52",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Inđija",
+          "arrival": "18:13",
+          "departure": "18:13",
+          "latitude": 45.04846,
+          "longitude": 20.09234
+        },
+        {
+          "station": "Stara Pazova",
+          "arrival": "18:18",
+          "departure": "18:18",
+          "latitude": 44.98661,
+          "longitude": 20.137444
+        },
+        {
+          "station": "Nova Pazova",
+          "arrival": "18:23",
+          "departure": "18:23",
+          "latitude": 44.937675,
+          "longitude": 20.210007
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "18:36",
+          "departure": "18:36",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "18:44",
+          "departure": "18:44",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "U4ZviMm/R/L7BGLTJeyeRA"
+      ],
+      "operator_train_number": "12653"
+    },
+    {
+      "service_id": "operator-beta-IC-553-2026-10-19",
+      "train_number": "IC 553",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "17:51",
+      "arrival": "19:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "17:51",
+          "departure": "17:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "18:06",
+          "departure": "18:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "18:17",
+          "departure": "18:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "18:37",
+          "departure": "18:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "18:47",
+          "departure": "18:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "19:17",
+          "departure": "19:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "19:25",
+          "departure": "19:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "NIvbcVNphpsgTBOQU9sm5A"
+      ],
+      "operator_train_number": "12553"
+    },
+    {
+      "service_id": "operator-beta-IC-555-2026-10-19",
+      "train_number": "IC 555",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "19:51",
+      "arrival": "21:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "19:51",
+          "departure": "19:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "20:06",
+          "departure": "20:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "20:17",
+          "departure": "20:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "20:37",
+          "departure": "20:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "20:47",
+          "departure": "20:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "21:17",
+          "departure": "21:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "21:25",
+          "departure": "21:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "7UApjK59IfjbPwwp0RptSw"
+      ],
+      "operator_train_number": "12555"
+    },
+    {
+      "service_id": "operator-beta-IC-557-2026-10-19",
+      "train_number": "IC 557",
+      "operator": "Srbija Voz",
+      "train_type": "intercity",
+      "name": "Subotica – Beograd centar",
+      "origin": "Subotica",
+      "destination": "Beograd centar",
+      "departure": "21:51",
+      "arrival": "23:25",
+      "countries": [
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "Srbija Voz",
+        "url": "https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf",
+        "validity": "2026-10-19 to 2026-12-12"
+      },
+      "operating_from": "2026-10-19",
+      "operating_until": "2026-12-12",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "21:51",
+          "departure": "21:51",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Bačka Topola",
+          "arrival": "22:06",
+          "departure": "22:06",
+          "latitude": 45.817974,
+          "longitude": 19.649643
+        },
+        {
+          "station": "Vrbas Nova",
+          "arrival": "22:17",
+          "departure": "22:17",
+          "latitude": 45.5544,
+          "longitude": 19.629
+        },
+        {
+          "station": "Novi Sad TPS",
+          "arrival": "22:37",
+          "departure": "22:38",
+          "latitude": 45.27437,
+          "longitude": 19.80479
+        },
+        {
+          "station": "Petrovaradin",
+          "arrival": "22:47",
+          "departure": "22:47",
+          "latitude": 45.240433,
+          "longitude": 19.8882
+        },
+        {
+          "station": "Tošin bunar",
+          "arrival": "23:17",
+          "departure": "23:17",
+          "latitude": 44.81635,
+          "longitude": 20.39726
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "23:25",
+          "departure": "23:25",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "is_realtime": false,
+      "supersedes_service_ids": [
+        "jQmLitdedlqICWHdshxkMA"
+      ],
+      "operator_train_number": "12557"
+    },
+    {
+      "service_id": "operator-beta-210-2026-12-13",
+      "train_number": "210",
+      "operator": "SŽ / HŽPP",
+      "train_type": "intercity",
+      "name": "Zagreb GK – Ljubljana",
+      "origin": "Zagreb GK",
+      "destination": "Ljubljana",
+      "departure": "12:50",
+      "arrival": "15:38",
+      "countries": [
+        "Croatia",
+        "Slovenia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "SŽ / HŽPP",
+        "url": "https://www.hzpp.hr/api/v1/repository/download/ad766542-92e2-4aa2-bca8-9183310061d5#page=1",
+        "validity": "2026-12-13 to 2027-03-14"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-03-14",
+      "stops": [
+        {
+          "station": "Zagreb GK",
+          "arrival": "12:50",
+          "departure": "12:50",
+          "latitude": 45.80445,
+          "longitude": 15.97809
+        },
+        {
+          "station": "Ljubljana",
+          "arrival": "15:38",
+          "departure": "15:38",
+          "latitude": 46.05889,
+          "longitude": 14.51306
+        }
+      ],
+      "is_realtime": false,
+      "service_notice": "Trial corridor. Check the operator’s timetable before travel. Zagreb timing is the time shown in HŽPP’s published schedule.",
+      "source_secondary": "https://potniski.sz.si/nov-vozni-red-od-13-12-2026/"
+    },
+    {
+      "service_id": "operator-beta-211-2026-12-13",
+      "train_number": "211",
+      "operator": "SŽ / HŽPP",
+      "train_type": "intercity",
+      "name": "Ljubljana – Zagreb GK",
+      "origin": "Ljubljana",
+      "destination": "Zagreb GK",
+      "departure": "14:45",
+      "arrival": "17:33",
+      "countries": [
+        "Croatia",
+        "Slovenia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "SŽ / HŽPP",
+        "url": "https://www.hzpp.hr/api/v1/repository/download/ad766542-92e2-4aa2-bca8-9183310061d5#page=1",
+        "validity": "2026-12-13 to 2027-03-14"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-03-14",
+      "stops": [
+        {
+          "station": "Ljubljana",
+          "arrival": "14:45",
+          "departure": "14:45",
+          "latitude": 46.05889,
+          "longitude": 14.51306
+        },
+        {
+          "station": "Zagreb GK",
+          "arrival": "17:33",
+          "departure": "17:33",
+          "latitude": 45.80445,
+          "longitude": 15.97809
+        }
+      ],
+      "is_realtime": false,
+      "service_notice": "Trial corridor. Check the operator’s timetable before travel. Zagreb timing is the time shown in HŽPP’s published schedule.",
+      "source_secondary": "https://potniski.sz.si/nov-vozni-red-od-13-12-2026/"
     }
   ]
 }

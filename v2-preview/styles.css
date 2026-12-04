@@ -395,3 +395,38 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
   .stations [data-network-station="Petrovaradin"]:focus text { display: block; }
   .itinerary-focused .stations [data-network-station="Petrovaradin"] text { display: none; }
 }
+
+/* Serbia-first planner; international timetable coverage requires an opt-in. */
+.planner-network-switch { margin: 0 0 13px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f6faf9; }
+.planner-network-switch label { display: flex; align-items: center; gap: 9px; min-height: 32px; cursor: pointer; font-weight: 770; }
+.planner-network-switch input { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; accent-color: var(--accent-dark); }
+.planner-network-switch p { margin: 2px 0 6px; color: var(--muted); font-size: .81rem; line-height: 1.4; }
+#international-coverage { margin-top: 9px; font-size: .82rem; line-height: 1.4; }
+#international-coverage summary { width: fit-content; color: var(--accent-dark); font-weight: 720; cursor: pointer; }
+#international-coverage ul { padding-inline-start: 18px; }
+#international-coverage li + li { margin-top: 4px; }
+.services-tab[hidden], .service-detail[hidden], .map-station-card[hidden], .map-station-actions[hidden], #international-coverage[hidden] { display: none !important; }
+.map-station-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 7px 12px; min-width: 0; margin: 0 12px 12px; padding: 10px 12px; border-radius: 10px; background: #edf4f2; }
+.map-station-card h3 { margin: 2px 0 0; font-size: 1rem; overflow-wrap: anywhere; }
+.map-station-card button { min-height: 38px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 7px; background: white; color: var(--accent-dark); font-weight: 750; cursor: pointer; }
+.map-station-close { min-width: 38px; }
+.map-station-actions, .map-station-note { grid-column: 1 / -1; }
+.map-station-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-station-note { margin: 0; font-size: .82rem; }
+
+/* Curated timetable-based city discovery. */
+.explore-filter-grid input[type="date"] { width: 100%; min-width: 0; min-height: 46px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: #f9fbfb; color: var(--ink); font: inherit; font-weight: 760; letter-spacing: normal; }
+.explore-filter-grid button:disabled { opacity: .64; cursor: default; }
+.explore-destinations { display: grid; gap: 10px; padding: 0; margin: 14px 0 0; list-style: none; }
+.explore-destinations:empty { display: none; }
+.explore-destination { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #f9fbfb; }
+.explore-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; justify-content: space-between; }
+.explore-card-heading h4 { margin: 0; }
+.explore-card-heading span { color: var(--accent-dark); font-size: .82rem; font-weight: 760; }
+.explore-destination p { margin: 6px 0; color: var(--muted); line-height: 1.4; font-size: .85rem; }
+.explore-rail { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.explore-rail strong { color: var(--ink); }
+.explore-note { color: var(--muted); }
+.explore-route-button { margin-top: 4px; min-height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--accent-dark); font-weight: 730; cursor: pointer; }
+
+.stations .main-station text { pointer-events: auto; }
