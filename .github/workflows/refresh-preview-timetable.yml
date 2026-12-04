@@ -1,0 +1,113 @@
+name: Validate preview timetable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-preview-timetable.yml'
+      - 'tools/refresh-gtfs.py'
+      - 'tools/test_refresh_gtfs.py'
+      - 'tools/import-gtfs-timetable.mjs'
+  schedule:
+    - cron: '17 5 * * *'
+concurrency:
+  group: preview-timetable-refresh
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      candidate_accepted: ${{ steps.feed.outputs.accepted }}
+    env:
+      FEED_URL: https://gitlab.com/api/v4/projects/vekejsn%2Fgtfs-generators/packages/generic/srbijavoz-merged-gtfs/latest/srbijavoz_merged.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run regression tests
+        run: |
+          python3 -B -m unittest discover -s tools -p 'test_refresh_gtfs.py'
+          node --check tools/import-gtfs-timetable.mjs
+      - name: Fetch public feed
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 2 --max-time 90 --max-filesize 40000000 \
+            --output "$RUNNER_TEMP/timetable.zip" "$FEED_URL"
+      - name: Validate and report coverage
+        id: feed
+        run: |
+          set +e
+          python3 -B tools/refresh-gtfs.py "$RUNNER_TEMP/timetable.zip" "$RUNNER_TEMP/timetable-ready" \
+            --baseline v2-preview/data/generated \
+            --source-url "$FEED_URL" > "$RUNNER_TEMP/timetable-summary.txt" 2>&1
+          result=$?
+          set -e
+          {
+            echo '### JugoRail preview timetable candidate'
+            echo
+            echo '~~~'
+            cat "$RUNNER_TEMP/timetable-summary.txt"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$result" == 0 ]]; then
+            echo 'accepted=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$result" == 2 ]]; then
+            echo 'accepted=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Candidate rejected; existing preview timetable was preserved.'
+          else
+            exit "$result"
+          fi
+      - name: Upload staged data (only if redistribution has been approved)
+        if: ${{ github.event_name != 'push' && steps.feed.outputs.accepted == 'true' && vars.JUGORAIL_GTFS_REDISTRIBUTION_APPROVED == 'true' && vars.JUGORAIL_GTFS_OPEN_PR == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-timetable-ready
+          path: ${{ runner.temp }}/timetable-ready/
+          if-no-files-found: error
+          retention-days: 2
+
+  propose:
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'push' && needs.validate.outputs.candidate_accepted == 'true' && vars.JUGORAIL_GTFS_REDISTRIBUTION_APPROVED == 'true' && vars.JUGORAIL_GTFS_OPEN_PR == 'true' }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-timetable-ready
+          path: ${{ runner.temp }}/timetable-ready
+      - name: Propose preview data changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=timetable/preview-gtfs-refresh
+          target=v2-preview/data/generated
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          changed=false
+          for file in calendar routes services stations; do
+            if ! cmp -s "$RUNNER_TEMP/timetable-ready/$file.json" "$target/$file.json"; then changed=true; fi
+          done
+          if [[ "$changed" == false ]]; then exit 0; fi
+          cp "$RUNNER_TEMP/timetable-ready/"{calendar,metadata,routes,services,stations}.json "$target/"
+          git add -- "$target/"{calendar,metadata,routes,services,stations}.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Refresh validated preview timetable'
+          git push --force-with-lease origin "HEAD:refs/heads/$branch"
+          if [[ -z "$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')" ]]; then
+            gh pr create --draft --head "$branch" --base main --title 'Refresh validated preview timetable' \
+              --body 'Only updates generated preview timetable data. Review the coverage summary and sources before merging; does not change the public root timetable.'
+          fi
