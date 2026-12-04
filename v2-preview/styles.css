@@ -370,3 +370,28 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
   .stations .main-station text { font-size: 30px; }
   .schematic-country-label, .schematic-water-label { font-size: 25px; letter-spacing: .04em; }
 }
+
+
+/* Selected journeys are deliberately quieter than the browse network. */
+.itinerary-focused .network-line { stroke-opacity: .20; }
+.itinerary-focused .stations { opacity: .36; }
+.itinerary-focused .stations text,
+.itinerary-focused .schematic-country-label,
+.itinerary-focused .schematic-water-label { display: none; }
+.itinerary-focused .schematic-border { opacity: .42; }
+.itinerary-map-labels { pointer-events: none; }
+.itinerary-label text { fill: #142d32; stroke: none; font-weight: 760; }
+.itinerary-label rect { fill: #fff; stroke: #a74629; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.itinerary-label line { stroke: #a74629; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.itinerary-stop { fill: #fff; stroke: #a74629; stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+.itinerary-stop-end { fill: #a74629; stroke: white; }
+.itinerary-stop-transfer { fill: #fff2db; }
+.map-footer { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 14px 9px; }
+.map-footer .map-caption { margin: 6px 0; }
+.show-network-map:not([hidden]) { flex: none; min-height: 38px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--accent-dark); font-weight: 700; cursor: pointer; }
+@media (max-width: 650px) {
+  .stations [data-network-station="Petrovaradin"] text { display: none; }
+  .stations [data-network-station="Petrovaradin"]:hover text,
+  .stations [data-network-station="Petrovaradin"]:focus text { display: block; }
+  .itinerary-focused .stations [data-network-station="Petrovaradin"] text { display: none; }
+}

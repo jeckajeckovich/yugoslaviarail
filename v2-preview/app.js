@@ -42,6 +42,9 @@ const exploreResult = document.querySelector('.explore-result');
 const servicePath = document.querySelector('.service-path');
 const serviceStopMarkers = document.querySelector('.service-stop-markers');
 const serviceTrainLabel = document.querySelector('.service-train-label');
+const itineraryLabelLayer = document.querySelector('.itinerary-map-labels');
+let itineraryMapPoints = [];
+let itineraryLayoutFrame = null;
 const routeElements = new Map([...document.querySelectorAll('[data-route-id]')].map((route) => [route.dataset.routeId, route]));
 const svg = document.querySelector('.rail-map');
 let services = [];
@@ -181,6 +184,75 @@ const renderNetworkMap = () => {
   svg.querySelector('.stations').replaceChildren(...nodes);
 };
 
+const scheduleItineraryLabels = () => {
+  if (!itineraryMapPoints.length || itineraryLayoutFrame !== null) return;
+  itineraryLayoutFrame = requestAnimationFrame(() => {
+    itineraryLayoutFrame = null;
+    renderItineraryLabels();
+  });
+};
+
+const renderItineraryLabels = () => {
+  itineraryLabelLayer.replaceChildren();
+  if (!itineraryMapPoints.length) return;
+  const [viewX, viewY, viewW, viewH] = currentMapView();
+  const scale = Math.min(svg.clientWidth / viewW, svg.clientHeight / viewH);
+  if (!(scale > 0)) return;
+  const units = (pixels) => pixels / scale;
+  const edge = units(5), gap = units(9), boxGap = units(5);
+  const visible = itineraryMapPoints.filter(({ point }) =>
+    point.x >= viewX && point.x <= viewX + viewW && point.y >= viewY && point.y <= viewY + viewH);
+  const occupied = visible.map(({ point }) => ({
+    x: point.x - units(5), y: point.y - units(5), w: units(10), h: units(10)
+  }));
+  const score = (box) => occupied.reduce((sum, other) => sum +
+    Math.max(0, Math.min(box.x + box.w + boxGap, other.x + other.w) - Math.max(box.x - boxGap, other.x)) *
+    Math.max(0, Math.min(box.y + box.h + boxGap, other.y + other.h) - Math.max(box.y - boxGap, other.y)), 0);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  for (const { name, point, role } of visible) {
+    const group = mapMarkup('g', { class: 'itinerary-label', 'data-label-role': role, 'data-station-label': name });
+    const label = mapMarkup('text', { x: 0, y: 0, 'font-size': units(13) }, name);
+    group.append(label);
+    itineraryLabelLayer.append(group);
+    let metrics = label.getBBox();
+    if (metrics.width > viewW - edge * 2 - units(16)) {
+      label.setAttribute('font-size', Math.max(units(9), units(13) * (viewW - edge * 2 - units(16)) / metrics.width));
+      metrics = label.getBBox();
+    }
+    const w = metrics.width + units(12), h = metrics.height + units(6);
+    const offsets = [
+      [gap, -h - gap], [gap, gap], [-w - gap, -h - gap], [-w - gap, gap],
+      [-w / 2, -h - gap], [-w / 2, gap], [gap, -h / 2], [-w - gap, -h / 2]
+    ];
+    for (const dy of [-2, 2, -3, 3, -4, 4]) {
+      offsets.push([gap, dy * (h + boxGap)], [-w - gap, dy * (h + boxGap)], [-w / 2, dy * (h + boxGap)]);
+    }
+    const best = offsets.map(([dx, dy]) => {
+      const x = clamp(point.x + dx, viewX + edge, viewX + viewW - w - edge);
+      const y = clamp(point.y + dy, viewY + edge, viewY + viewH - h - edge);
+      const distance = Math.hypot(x + w / 2 - point.x, y + h / 2 - point.y);
+      return { x, y, w, h, score: score({ x, y, w, h }) * 100 + distance };
+    }).reduce((best, box) => box.score < best.score ? box : best);
+    occupied.push(best);
+    const leader = mapMarkup('line', {
+      x1: point.x, y1: point.y,
+      x2: clamp(point.x, best.x, best.x + w), y2: clamp(point.y, best.y, best.y + h)
+    });
+    const rect = mapMarkup('rect', { x: best.x, y: best.y, width: w, height: h, rx: units(4) });
+    label.setAttribute('x', best.x + units(6) - metrics.x);
+    label.setAttribute('y', best.y + units(3) - metrics.y);
+    group.prepend(leader, rect);
+  }
+};
+
+const setItineraryMap = (points = []) => {
+  itineraryMapPoints = points;
+  frame.classList.toggle('itinerary-focused', points.length > 0);
+  document.querySelector('[data-map-mode="network"]').hidden = !points.length;
+  itineraryLabelLayer.replaceChildren();
+  scheduleItineraryLabels();
+};
+
 const clipMapView = (x, y, w, h) => {
   x = Math.max(0, Math.min(mapWidth - w, x));
   y = Math.max(0, Math.min(mapHeight - h, y));
@@ -188,6 +260,7 @@ const clipMapView = (x, y, w, h) => {
   const zoom = Math.round(mapWidth / w * 100);
   frame.dataset.zoom = String(zoom);
   readout.value = zoom + '%';
+  scheduleItineraryLabels();
 };
 const currentMapView = () => svg.getAttribute('viewBox').split(/\s+/).map(Number);
 const adjustMapView = (direction) => {
@@ -746,25 +819,29 @@ const drawServices = (legs, { zoom = true, stationPath = null } = {}) => {
   document.body.classList.toggle('service-selected', selectedServiceIds.size > 0);
   routeElements.forEach((route) => route.classList.toggle('selected-route', legs.some((leg) => (leg.service.route_ids || [leg.service.route_id]).filter(Boolean).includes(route.dataset.routeId))));
   servicePath.setAttribute('d', legs.map((leg) => getSegmentPathD(leg.service, leg.from, leg.to)).join(' '));
-  serviceTrainLabel.textContent = legs.map((leg) => leg.service.train_number).join(' + ');
-  const labelPoint = getServiceProgressPoint(legs[0].service, 0.55);
-  if (labelPoint) {
-    serviceTrainLabel.setAttribute('x', labelPoint.x + 18);
-    serviceTrainLabel.setAttribute('y', labelPoint.y - 18);
-  }
+  serviceTrainLabel.textContent = '';
   const terminalNames = [legs[0].from, legs.at(-1).to];
   const transferNames = legs.slice(0, -1).map((leg) => leg.to);
+  const keyStations = [[terminalNames[0], 'start'], [terminalNames[1], 'end'], ...transferNames.map((name) => [name, 'transfer'])];
+  const markerPoints = [];
+  const seen = new Set();
+  for (const [name, role] of keyStations) {
+    const key = normalizeSearch(name);
+    const point = stationCoordinates[name];
+    if (!point || seen.has(key)) continue;
+    seen.add(key);
+    markerPoints.push({ name, point, role });
+  }
   const markerNames = [...new Set([...(stationPath || []), ...terminalNames, ...transferNames, ...legs.flatMap((leg) => [leg.from, leg.to])])];
-  serviceStopMarkers.innerHTML = markerNames
-    .filter((station) => stationCoordinates[station])
-    .map((station) => {
-      const point = stationCoordinates[station];
-      const isTerminal = terminalNames.includes(station);
-      const isTransfer = transferNames.includes(station) || transferHubs.has(station);
-      const label = station === terminalNames[0] ? `Start: ${station}` : station === terminalNames[1] ? `Destination: ${station}` : transferNames.includes(station) ? `Transfer: ${station}` : '';
-      return `<g><circle class="service-stop${isTransfer ? ' transfer-stop' : ''}" cx="${point.x}" cy="${point.y}" r="${isTransfer ? 16 : 10}"><title>${station}</title></circle>${label ? `<text class="terminal-label" x="${point.x + 16}" y="${point.y - 16}">${label}</text>` : ''}</g>`;
-    })
-    .join('');
+  serviceStopMarkers.replaceChildren(...markerPoints.map(({ name, point, role }) => {
+    const marker = mapMarkup('circle', {
+      class: 'itinerary-stop itinerary-stop-' + role, cx: point.x, cy: point.y, r: 7.5,
+      'data-itinerary-stop': name
+    });
+    marker.append(mapMarkup('title', {}, name));
+    return marker;
+  }));
+  setItineraryMap(markerPoints);
   if (zoom) zoomToPoints(markerNames.map((station) => stationCoordinates[station]).filter(Boolean));
   renderServices();
 };
@@ -783,6 +860,7 @@ const resetSelection = ({ showDirectory = false } = {}) => {
   servicePath.removeAttribute('d');
   serviceStopMarkers.innerHTML = '';
   serviceTrainLabel.textContent = '';
+  setItineraryMap();
   adjustMapView('reset');
   serviceDetail.innerHTML = showDirectory ? '<p>Select a route or station to build your railway atlas profile.</p>' : atlasWelcomeState();
   renderServices();
@@ -1313,6 +1391,7 @@ const renderExploreReachability = (origin, maxDepth) => {
   routeElements.forEach((route) => route.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
   serviceTrainLabel.textContent = '';
+  setItineraryMap();
   const originPoint = stationCoordinates[origin];
   const markers = [
     ...(originPoint ? [`<g><circle class="service-stop explore-origin" cx="${originPoint.x}" cy="${originPoint.y}" r="17"><title>${origin}</title></circle><text class="terminal-label" x="${originPoint.x + 16}" y="${originPoint.y - 16}">Start: ${origin}</text></g>`] : []),
@@ -1367,6 +1446,7 @@ const renderExploreTravelTime = (origin, maxMinutes) => {
   routeElements.forEach((route) => route.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
   serviceTrainLabel.textContent = '';
+  setItineraryMap();
   const originPoint = stationCoordinates[origin];
   const markers = [
     ...(originPoint ? [`<g><circle class="service-stop explore-origin" cx="${originPoint.x}" cy="${originPoint.y}" r="17"><title>${origin}</title></circle><text class="terminal-label" x="${originPoint.x + 16}" y="${originPoint.y - 16}">Start: ${origin}</text></g>`] : []),
@@ -1438,6 +1518,7 @@ const renderUnifiedReachability = (origin, maxTransfers, maxMinutes) => {
   routeElements.forEach((route) => route.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
   serviceTrainLabel.textContent = '';
+  setItineraryMap();
   const originPoint = stationCoordinates[origin];
   const markers = [
     ...(originPoint ? [`<g><circle class="service-stop explore-origin" cx="${originPoint.x}" cy="${originPoint.y}" r="17"><title>${origin}</title></circle><text class="terminal-label" x="${originPoint.x + 16}" y="${originPoint.y - 16}">Start: ${origin}</text></g>`] : []),
@@ -1777,6 +1858,17 @@ const setAtlasSection = (section = 'planner', { focus = true } = {}) => {
 
 const attachUiHandlers = () => {
   drawMapBackdrop();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(scheduleItineraryLabels).observe(svg);
+  }
+  document.querySelector('[data-map-mode="network"]').addEventListener('click', () => {
+    resetSelection();
+    document.querySelectorAll('[data-option-index]').forEach((item) => {
+      item.classList.remove('selected');
+      item.setAttribute('aria-pressed', 'false');
+    });
+    document.querySelector('[data-map-zoom="reset"]').focus();
+  });
   document.querySelectorAll('[data-map-zoom]').forEach((button) => {
     button.addEventListener('click', () => adjustMapView(button.dataset.mapZoom));
   });

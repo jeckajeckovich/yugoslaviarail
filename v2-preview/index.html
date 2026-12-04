@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>JugoRail</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=map2" />
 </head>
 <body>
   <main class="poster" aria-labelledby="map-title">
@@ -44,9 +44,10 @@
             <text class="service-train-label"></text>
           </g>
           <g class="stations"></g>
+          <g class="itinerary-map-labels" aria-hidden="true"></g>
         </svg>
         <div class="map-key"><span><i></i> Loaded rail corridor</span><span><i class="selected-line"></i> Selected journey</span></div>
-        <p class="map-caption">North is up. Lines connect stations schematically; search by date to see what runs.</p>
+        <div class="map-footer"><p class="map-caption">North is up. Lines connect stations schematically; search by date to see what runs.</p><button class="show-network-map" data-map-mode="network" type="button" hidden>Show network</button></div>
       </section>
       <aside class="services-panel" aria-labelledby="services-heading">
         <section class="services-tab hidden" data-panel="services">
@@ -124,7 +125,7 @@
       </aside>
     </div>
   </main>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=map2"></script>
 
 </body>
 </html>
