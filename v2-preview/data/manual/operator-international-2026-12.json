@@ -1,0 +1,1821 @@
+{
+  "schema_version": 1,
+  "services": [
+    {
+      "service_id": "operator-7300-2026-12-13",
+      "train_number": "7300",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "05:23",
+      "arrival": "06:55",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "05:23",
+          "departure": "05:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "05:32",
+          "departure": "05:32",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "05:37",
+          "departure": "06:16",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "06:24",
+          "departure": "06:29",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "06:36",
+          "departure": "06:36",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "06:40",
+          "departure": "06:40",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "06:45",
+          "departure": "06:45",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "06:50",
+          "departure": "06:50",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "06:55",
+          "departure": "06:55",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7302-2026-12-13",
+      "train_number": "7302",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "09:04",
+      "arrival": "10:24",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "09:04",
+          "departure": "09:04",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "09:13",
+          "departure": "09:13",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "09:18",
+          "departure": "09:48",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "09:56",
+          "departure": "09:58",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "10:05",
+          "departure": "10:05",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "10:09",
+          "departure": "10:09",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "10:14",
+          "departure": "10:14",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "10:19",
+          "departure": "10:19",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "10:24",
+          "departure": "10:24",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7314-2026-12-13",
+      "train_number": "7314",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "12:04",
+      "arrival": "13:24",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "12:04",
+          "departure": "12:04",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "12:13",
+          "departure": "12:13",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "12:18",
+          "departure": "12:48",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "12:56",
+          "departure": "12:58",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "13:05",
+          "departure": "13:05",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "13:09",
+          "departure": "13:09",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "13:14",
+          "departure": "13:14",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "13:19",
+          "departure": "13:19",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "13:24",
+          "departure": "13:24",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7304-2026-12-13",
+      "train_number": "7304",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "15:04",
+      "arrival": "16:24",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "15:04",
+          "departure": "15:04",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "15:13",
+          "departure": "15:13",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "15:18",
+          "departure": "15:48",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "15:56",
+          "departure": "15:58",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "16:05",
+          "departure": "16:05",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "16:09",
+          "departure": "16:09",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "16:14",
+          "departure": "16:14",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "16:19",
+          "departure": "16:19",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "16:24",
+          "departure": "16:24",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7306-2026-12-13",
+      "train_number": "7306",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "18:04",
+      "arrival": "19:24",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "18:04",
+          "departure": "18:04",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "18:13",
+          "departure": "18:13",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "18:18",
+          "departure": "18:48",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "18:56",
+          "departure": "18:58",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "19:05",
+          "departure": "19:05",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "19:09",
+          "departure": "19:09",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "19:14",
+          "departure": "19:14",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "19:19",
+          "departure": "19:19",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "19:24",
+          "departure": "19:24",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7308-2026-12-13",
+      "train_number": "7308",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Szeged – Subotica",
+      "origin": "Szeged",
+      "destination": "Subotica",
+      "departure": "21:58",
+      "arrival": "23:18",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "21:58",
+          "departure": "21:58",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "22:07",
+          "departure": "22:07",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Röszke",
+          "arrival": "22:12",
+          "departure": "22:42",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "22:50",
+          "departure": "22:52",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "22:59",
+          "departure": "22:59",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "23:03",
+          "departure": "23:03",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Palić",
+          "arrival": "23:08",
+          "departure": "23:08",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "23:13",
+          "departure": "23:13",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Subotica",
+          "arrival": "23:18",
+          "departure": "23:18",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        }
+      ],
+      "countries": [
+        "Hungary",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7301-2026-12-13",
+      "train_number": "7301",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "06:01",
+      "arrival": "07:15",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "06:01",
+          "departure": "06:01",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "06:07",
+          "departure": "06:07",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "06:12",
+          "departure": "06:12",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "06:17",
+          "departure": "06:17",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "06:21",
+          "departure": "06:21",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "06:27",
+          "departure": "06:28",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "06:31",
+          "departure": "07:01",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "07:06",
+          "departure": "07:06",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "07:15",
+          "departure": "07:15",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7303-2026-12-13",
+      "train_number": "7303",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "07:37",
+      "arrival": "08:53",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "07:37",
+          "departure": "07:37",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "07:43",
+          "departure": "07:43",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "07:48",
+          "departure": "07:48",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "07:53",
+          "departure": "07:53",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "07:57",
+          "departure": "07:57",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "08:03",
+          "departure": "08:05",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "08:09",
+          "departure": "08:39",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "08:44",
+          "departure": "08:44",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "08:53",
+          "departure": "08:53",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7313-2026-12-13",
+      "train_number": "7313",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "10:37",
+      "arrival": "11:53",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "10:37",
+          "departure": "10:37",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "10:43",
+          "departure": "10:43",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "10:48",
+          "departure": "10:48",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "10:53",
+          "departure": "10:53",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "10:57",
+          "departure": "10:57",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "11:03",
+          "departure": "11:05",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "11:09",
+          "departure": "11:39",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "11:44",
+          "departure": "11:44",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "11:53",
+          "departure": "11:53",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7305-2026-12-13",
+      "train_number": "7305",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "13:37",
+      "arrival": "14:53",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "13:37",
+          "departure": "13:37",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "13:43",
+          "departure": "13:43",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "13:48",
+          "departure": "13:48",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "13:53",
+          "departure": "13:53",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "13:57",
+          "departure": "13:57",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "14:03",
+          "departure": "14:05",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "14:09",
+          "departure": "14:39",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "14:44",
+          "departure": "14:44",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "14:53",
+          "departure": "14:53",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7307-2026-12-13",
+      "train_number": "7307",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "16:37",
+      "arrival": "17:53",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "16:37",
+          "departure": "16:37",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "16:43",
+          "departure": "16:43",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "16:48",
+          "departure": "16:48",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "16:53",
+          "departure": "16:53",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "16:57",
+          "departure": "16:57",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "17:03",
+          "departure": "17:05",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "17:09",
+          "departure": "17:39",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "17:44",
+          "departure": "17:44",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "17:53",
+          "departure": "17:53",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-7309-2026-12-13",
+      "train_number": "7309",
+      "train_type": "regional",
+      "operator": "MÁV",
+      "name": "Subotica – Szeged",
+      "origin": "Subotica",
+      "destination": "Szeged",
+      "departure": "19:37",
+      "arrival": "20:53",
+      "stops": [
+        {
+          "station": "Subotica",
+          "arrival": "19:37",
+          "departure": "19:37",
+          "latitude": 46.101967,
+          "longitude": 19.67134
+        },
+        {
+          "station": "Subotica javna skladišta",
+          "arrival": "19:43",
+          "departure": "19:43",
+          "latitude": 46.093704,
+          "longitude": 19.693146
+        },
+        {
+          "station": "Palić",
+          "arrival": "19:48",
+          "departure": "19:48",
+          "latitude": 46.103413,
+          "longitude": 19.760597
+        },
+        {
+          "station": "Hajdukovo",
+          "arrival": "19:53",
+          "departure": "19:53",
+          "latitude": 46.11512,
+          "longitude": 19.810335
+        },
+        {
+          "station": "Bački Vinogradi",
+          "arrival": "19:57",
+          "departure": "19:57",
+          "latitude": 46.127686,
+          "longitude": 19.857977
+        },
+        {
+          "station": "Horgoš",
+          "arrival": "20:03",
+          "departure": "20:05",
+          "latitude": 46.155834,
+          "longitude": 19.957788
+        },
+        {
+          "station": "Röszke",
+          "arrival": "20:09",
+          "departure": "20:39",
+          "latitude": 46.193996,
+          "longitude": 20.03294
+        },
+        {
+          "station": "Szentmihálytelek",
+          "arrival": "20:44",
+          "departure": "20:44",
+          "latitude": 46.222683,
+          "longitude": 20.080439
+        },
+        {
+          "station": "Szeged",
+          "arrival": "20:53",
+          "departure": "20:53",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 700-2026-12-13",
+      "train_number": "IC 700",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Budapest-Nyugati – Szeged",
+      "origin": "Budapest-Nyugati",
+      "destination": "Szeged",
+      "departure": "05:50",
+      "arrival": "08:23",
+      "stops": [
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "05:50",
+          "departure": "05:50",
+          "latitude": 47.51,
+          "longitude": 19.056
+        },
+        {
+          "station": "Szeged",
+          "arrival": "08:23",
+          "departure": "08:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 722-2026-12-13",
+      "train_number": "IC 722",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Budapest-Nyugati – Szeged",
+      "origin": "Budapest-Nyugati",
+      "destination": "Szeged",
+      "departure": "08:50",
+      "arrival": "11:23",
+      "stops": [
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "08:50",
+          "departure": "08:50",
+          "latitude": 47.51,
+          "longitude": 19.056
+        },
+        {
+          "station": "Szeged",
+          "arrival": "11:23",
+          "departure": "11:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 714-2026-12-13",
+      "train_number": "IC 714",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Budapest-Nyugati – Szeged",
+      "origin": "Budapest-Nyugati",
+      "destination": "Szeged",
+      "departure": "11:50",
+      "arrival": "14:23",
+      "stops": [
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "11:50",
+          "departure": "11:50",
+          "latitude": 47.51,
+          "longitude": 19.056
+        },
+        {
+          "station": "Szeged",
+          "arrival": "14:23",
+          "departure": "14:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 706-2026-12-13",
+      "train_number": "IC 706",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Budapest-Nyugati – Szeged",
+      "origin": "Budapest-Nyugati",
+      "destination": "Szeged",
+      "departure": "14:50",
+      "arrival": "17:23",
+      "stops": [
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "14:50",
+          "departure": "14:50",
+          "latitude": 47.51,
+          "longitude": 19.056
+        },
+        {
+          "station": "Szeged",
+          "arrival": "17:23",
+          "departure": "17:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 708-2026-12-13",
+      "train_number": "IC 708",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Budapest-Nyugati – Szeged",
+      "origin": "Budapest-Nyugati",
+      "destination": "Szeged",
+      "departure": "18:50",
+      "arrival": "21:23",
+      "stops": [
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "18:50",
+          "departure": "18:50",
+          "latitude": 47.51,
+          "longitude": 19.056
+        },
+        {
+          "station": "Szeged",
+          "arrival": "21:23",
+          "departure": "21:23",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 717-2026-12-13",
+      "train_number": "IC 717",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Szeged – Budapest-Nyugati",
+      "origin": "Szeged",
+      "destination": "Budapest-Nyugati",
+      "departure": "07:37",
+      "arrival": "10:09",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "07:37",
+          "departure": "07:37",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "10:09",
+          "departure": "10:09",
+          "latitude": 47.51,
+          "longitude": 19.056
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 737-2026-12-13",
+      "train_number": "IC 737",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Szeged – Budapest-Nyugati",
+      "origin": "Szeged",
+      "destination": "Budapest-Nyugati",
+      "departure": "09:37",
+      "arrival": "12:09",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "09:37",
+          "departure": "09:37",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "12:09",
+          "departure": "12:09",
+          "latitude": 47.51,
+          "longitude": 19.056
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 725-2026-12-13",
+      "train_number": "IC 725",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Szeged – Budapest-Nyugati",
+      "origin": "Szeged",
+      "destination": "Budapest-Nyugati",
+      "departure": "12:37",
+      "arrival": "15:09",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "12:37",
+          "departure": "12:37",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "15:09",
+          "departure": "15:09",
+          "latitude": 47.51,
+          "longitude": 19.056
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 713-2026-12-13",
+      "train_number": "IC 713",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Szeged – Budapest-Nyugati",
+      "origin": "Szeged",
+      "destination": "Budapest-Nyugati",
+      "departure": "15:37",
+      "arrival": "18:09",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "15:37",
+          "departure": "15:37",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "18:09",
+          "departure": "18:09",
+          "latitude": 47.51,
+          "longitude": 19.056
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-IC 701-2026-12-13",
+      "train_number": "IC 701",
+      "train_type": "intercity",
+      "operator": "MÁV",
+      "name": "Szeged – Budapest-Nyugati",
+      "origin": "Szeged",
+      "destination": "Budapest-Nyugati",
+      "departure": "18:37",
+      "arrival": "21:09",
+      "stops": [
+        {
+          "station": "Szeged",
+          "arrival": "18:37",
+          "departure": "18:37",
+          "latitude": 46.239594,
+          "longitude": 20.143318
+        },
+        {
+          "station": "Budapest-Nyugati",
+          "arrival": "21:09",
+          "departure": "21:09",
+          "latitude": 47.51,
+          "longitude": 19.056
+        }
+      ],
+      "countries": [
+        "Hungary"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "MÁV",
+        "url": "https://www.mavcsoport.hu/sites/default/files/upload/page/136_5.pdf",
+        "validity": "2026-12-13 to 2027-01-31"
+      },
+      "operating_from": "2026-12-13",
+      "operating_until": "2027-01-31",
+      "is_realtime": false,
+      "fallback_to_gtfs": true
+    },
+    {
+      "service_id": "operator-B 393-2026-10-02",
+      "train_number": "B 393",
+      "train_type": "intercity",
+      "operator": "ŽFBH / HŽPP",
+      "name": "Sarajevo – Ploče",
+      "origin": "Sarajevo",
+      "destination": "Ploče",
+      "departure": "16:46",
+      "arrival": "20:15",
+      "stops": [
+        {
+          "station": "Sarajevo",
+          "arrival": "16:46",
+          "departure": "16:46",
+          "latitude": 43.858,
+          "longitude": 18.398
+        },
+        {
+          "station": "Čapljina",
+          "arrival": "19:31",
+          "departure": "19:31",
+          "latitude": 43.1124,
+          "longitude": 17.7
+        },
+        {
+          "station": "Metković",
+          "arrival": "19:57",
+          "departure": "19:57",
+          "latitude": 43.055,
+          "longitude": 17.644
+        },
+        {
+          "station": "Ploče",
+          "arrival": "20:15",
+          "departure": "20:15",
+          "latitude": 43.051,
+          "longitude": 17.432
+        }
+      ],
+      "countries": [
+        "Bosnia and Herzegovina",
+        "Croatia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽFBH / HŽPP",
+        "url": "https://www.hzpp.hr/hr/medunarodni-2/sarajevo",
+        "validity": "2026-10-02 to 2026-12-12"
+      },
+      "operating_from": "2026-10-02",
+      "operating_until": "2026-12-12",
+      "is_realtime": false,
+      "operating_weekdays": [
+        5
+      ]
+    },
+    {
+      "service_id": "operator-B 392-2026-10-03",
+      "train_number": "B 392",
+      "train_type": "intercity",
+      "operator": "ŽFBH / HŽPP",
+      "name": "Ploče – Sarajevo",
+      "origin": "Ploče",
+      "destination": "Sarajevo",
+      "departure": "05:05",
+      "arrival": "08:35",
+      "stops": [
+        {
+          "station": "Ploče",
+          "arrival": "05:05",
+          "departure": "05:05",
+          "latitude": 43.051,
+          "longitude": 17.432
+        },
+        {
+          "station": "Metković",
+          "arrival": "05:43",
+          "departure": "05:43",
+          "latitude": 43.055,
+          "longitude": 17.644
+        },
+        {
+          "station": "Čapljina",
+          "arrival": "06:03",
+          "departure": "06:03",
+          "latitude": 43.1124,
+          "longitude": 17.7
+        },
+        {
+          "station": "Sarajevo",
+          "arrival": "08:35",
+          "departure": "08:35",
+          "latitude": 43.858,
+          "longitude": 18.398
+        }
+      ],
+      "countries": [
+        "Croatia",
+        "Bosnia and Herzegovina"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽFBH / HŽPP",
+        "url": "https://www.hzpp.hr/hr/medunarodni-2/sarajevo",
+        "validity": "2026-10-03 to 2026-12-12"
+      },
+      "operating_from": "2026-10-03",
+      "operating_until": "2026-12-12",
+      "is_realtime": false,
+      "operating_weekdays": [
+        6
+      ]
+    },
+    {
+      "service_id": "operator-B 391-2026-10-04",
+      "train_number": "B 391",
+      "train_type": "intercity",
+      "operator": "ŽFBH / HŽPP",
+      "name": "Sarajevo – Ploče",
+      "origin": "Sarajevo",
+      "destination": "Ploče",
+      "departure": "07:15",
+      "arrival": "10:36",
+      "stops": [
+        {
+          "station": "Sarajevo",
+          "arrival": "07:15",
+          "departure": "07:15",
+          "latitude": 43.858,
+          "longitude": 18.398
+        },
+        {
+          "station": "Čapljina",
+          "arrival": "09:52",
+          "departure": "09:52",
+          "latitude": 43.1124,
+          "longitude": 17.7
+        },
+        {
+          "station": "Metković",
+          "arrival": "10:18",
+          "departure": "10:18",
+          "latitude": 43.055,
+          "longitude": 17.644
+        },
+        {
+          "station": "Ploče",
+          "arrival": "10:36",
+          "departure": "10:36",
+          "latitude": 43.051,
+          "longitude": 17.432
+        }
+      ],
+      "countries": [
+        "Bosnia and Herzegovina",
+        "Croatia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽFBH / HŽPP",
+        "url": "https://www.hzpp.hr/hr/medunarodni-2/sarajevo",
+        "validity": "2026-10-04 to 2026-12-12"
+      },
+      "operating_from": "2026-10-04",
+      "operating_until": "2026-12-12",
+      "is_realtime": false,
+      "operating_weekdays": [
+        0
+      ]
+    },
+    {
+      "service_id": "operator-B 390-2026-10-04",
+      "train_number": "B 390",
+      "train_type": "intercity",
+      "operator": "ŽFBH / HŽPP",
+      "name": "Ploče – Sarajevo",
+      "origin": "Ploče",
+      "destination": "Sarajevo",
+      "departure": "15:40",
+      "arrival": "19:07",
+      "stops": [
+        {
+          "station": "Ploče",
+          "arrival": "15:40",
+          "departure": "15:40",
+          "latitude": 43.051,
+          "longitude": 17.432
+        },
+        {
+          "station": "Metković",
+          "arrival": "16:18",
+          "departure": "16:18",
+          "latitude": 43.055,
+          "longitude": 17.644
+        },
+        {
+          "station": "Čapljina",
+          "arrival": "16:42",
+          "departure": "16:42",
+          "latitude": 43.1124,
+          "longitude": 17.7
+        },
+        {
+          "station": "Sarajevo",
+          "arrival": "19:07",
+          "departure": "19:07",
+          "latitude": 43.858,
+          "longitude": 18.398
+        }
+      ],
+      "countries": [
+        "Croatia",
+        "Bosnia and Herzegovina"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽFBH / HŽPP",
+        "url": "https://www.hzpp.hr/hr/medunarodni-2/sarajevo",
+        "validity": "2026-10-04 to 2026-12-12"
+      },
+      "operating_from": "2026-10-04",
+      "operating_until": "2026-12-12",
+      "is_realtime": false,
+      "operating_weekdays": [
+        0
+      ]
+    },
+    {
+      "service_id": "operator-B 433-2026-12-12",
+      "train_number": "B 433",
+      "train_type": "intercity",
+      "operator": "ŽPCG",
+      "name": "Beograd centar – Bar",
+      "origin": "Beograd centar",
+      "destination": "Bar",
+      "departure": "19:54",
+      "arrival": "30:54",
+      "stops": [
+        {
+          "station": "Beograd centar",
+          "arrival": "19:54",
+          "departure": "19:54",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        },
+        {
+          "station": "Bar",
+          "arrival": "30:54",
+          "departure": "30:54",
+          "latitude": 42.08726,
+          "longitude": 19.10549
+        }
+      ],
+      "countries": [
+        "Serbia",
+        "Montenegro"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽPCG",
+        "url": "https://www.zpcg.me/en/timetable?datum=2026-12-12&do=Bar&od=Beograd+Centar",
+        "validity": "2026-12-12 to 2026-12-12"
+      },
+      "operating_from": "2026-12-12",
+      "operating_until": "2026-12-12",
+      "is_realtime": false
+    },
+    {
+      "service_id": "operator-B 432-2026-12-12",
+      "train_number": "B 432",
+      "train_type": "intercity",
+      "operator": "ŽPCG",
+      "name": "Bar – Beograd centar",
+      "origin": "Bar",
+      "destination": "Beograd centar",
+      "departure": "20:10",
+      "arrival": "31:08",
+      "stops": [
+        {
+          "station": "Bar",
+          "arrival": "20:10",
+          "departure": "20:10",
+          "latitude": 42.08726,
+          "longitude": 19.10549
+        },
+        {
+          "station": "Beograd centar",
+          "arrival": "31:08",
+          "departure": "31:08",
+          "latitude": 44.79363,
+          "longitude": 20.453129
+        }
+      ],
+      "countries": [
+        "Montenegro",
+        "Serbia"
+      ],
+      "source": "operator_timetable",
+      "source_details": {
+        "source_type": "manual",
+        "operator": "ŽPCG",
+        "url": "https://www.zpcg.me/en/timetable?datum=2026-12-12&do=Beograd+Centar&od=Bar",
+        "validity": "2026-12-12 to 2026-12-12"
+      },
+      "operating_from": "2026-12-12",
+      "operating_until": "2026-12-12",
+      "is_realtime": false
+    }
+  ]
+}
