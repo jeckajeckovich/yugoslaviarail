@@ -3,31 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rail updates | JugoRail</title>
-  <meta name="description" content="Passenger rail announcements and changes in Serbia and on selected cross-border routes.">
+  <title>Coverage &amp; plans | JugoRail</title>
+  <meta name="description" content="Current JugoRail coverage, plans and sourced notices for Balkan passenger trains.">
   <link rel="canonical" href="https://jugorail.jeckovich.uk/news/">
-  <meta property="og:title" content="Rail updates | JugoRail">
+  <meta property="og:title" content="Coverage &amp; plans | JugoRail">
   <meta property="og:url" content="https://jugorail.jeckovich.uk/news/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/v2-preview/locale.css?v=prod1">
-  <link rel="stylesheet" href="/v2-preview/styles.css?v=scope1">
-  <link rel="stylesheet" href="/news/news.css?v=board1">
+  <link rel="stylesheet" href="/v2-preview/styles.css?v=road1">
+  <link rel="stylesheet" href="/news/news.css?v=road1">
 </head>
 <body>
-  <a class="skip-link" href="#news-heading">Skip to rail updates</a>
+  <a class="skip-link" href="#news-heading">Skip to coverage and plans</a>
   <main class="poster" aria-labelledby="news-heading">
     <header class="masthead">
       <div class="hero-copy"><a class="board-brand" href="/">JugoRail</a></div>
       <nav class="hero-nav" aria-label="JugoRail tools">
-        <a class="hero-nav-card nav-link" href="/"><strong>Plan a trip</strong></a>
-        <a class="hero-nav-card nav-link" href="/trains/"><strong>Train guide</strong></a>
-        <a class="hero-nav-card nav-link" aria-current="page" href="/news/"><strong>Rail updates</strong></a>
+        <a class="hero-nav-card nav-link" href="/"><strong>Back to planner</strong></a>
       </nav>
     </header>
     <div class="updates-board">
-      <h1 id="news-heading" tabindex="-1">Rail updates</h1>
+      <h1 id="news-heading" tabindex="-1">Coverage &amp; plans</h1>
       <p class="last-reviewed">Last reviewed: <time datetime="2026-12-05">2026-12-05</time></p>
-      <p class="board-intro">Service changes and new rail links, checked against operator or public authority notices. Updated by hand, not a live disruption feed.</p>
+      <p class="board-intro">A rail planner centred on Serbia, with selected routes in the Balkans and short links across neighbouring borders. Search by date to see what is available.</p>
+    <section class="updates-section" aria-labelledby="available-heading">
+      <h2 id="available-heading">Available now</h2>
+      <dl class="roadmap-list">
+        <div><dt>Serbia</dt><dd>Route search, a rail map and same-day trips. Coverage varies by date. After 12 December, selected corridors still use provisional times.</dd></div>
+        <div><dt>Cross-border search</dt><dd>Subotica ↔ Szeged and Belgrade ↔ Bar on dates with loaded timetables. A separate Zagreb ↔ Ljubljana test corridor is not linked to the Serbian network.</dd></div>
+      </dl>
+    </section>
+    <section class="updates-section" aria-labelledby="plans-heading">
+      <h2 id="plans-heading">Next steps</h2>
+      <dl class="roadmap-list">
+        <div><dt>Serbia: confirmed schedules first</dt><dd>Replace provisional times with verified passenger timetables as they are published.</dd></div>
+        <div><dt>Montenegro: local network</dt><dd>Add Bar–Podgorica–Bijelo Polje and Podgorica–Nikšić once we have current data we can publish.</dd></div>
+        <div><dt>Bosnia and Herzegovina: Zvornik Novi</dt><dd>Add the announced Belgrade link after checking both directions. Sarajevo–Mostar–Ploče is a separate corridor, not an onward rail connection from Zvornik.</dd></div>
+        <div id="kosovo-region"><dt>Kosovo region</dt><dd>Prishtinë ↔ Pejë has local passenger trains. Trainkos marks the Skopje route out of service. This is a separate corridor, not a connection from the Serbian network, and is not yet in our search. <a href="https://www.trainkos.com/orari/detajet/1">Trainkos timetable</a></dd></div>
+      </dl>
+    </section>
+    <details class="rail-notices">
+      <summary>Rail notices and sources</summary>
     <section class="updates-section" aria-labelledby="service-updates">
       <h2 id="service-updates">Timetables and service changes</h2>
       <article class="update-row" id="serbia-timetable" aria-labelledby="serbia-timetable-heading">
@@ -90,8 +106,10 @@
         </div>
       </article>
     </section>
+    </details>
     </div>
+    <footer class="site-footer"><a href="/trains/">Train guide</a></footer>
   </main>
-  <script type="module" src="/v2-preview/locale.mjs?v=board1"></script>
+  <script type="module" src="/v2-preview/locale.mjs?v=road1"></script>
 </body>
 </html>

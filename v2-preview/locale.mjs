@@ -11,6 +11,28 @@ try {
 
 const literal = new Map(Object.entries({
   'Language': 'Jezik',
+  "Coverage & plans": "Pokrivenost i planovi",
+  "Coverage & plans | JugoRail": "Pokrivenost i planovi | JugoRail",
+  "Available now": "Dostupno sada",
+  "Next steps": "Sledeći koraci",
+  "A rail planner centred on Serbia, with selected routes in the Balkans and short links across neighbouring borders. Search by date to see what is available.": "Planer putovanja vozom sa fokusom na Srbiju, odabranim linijama na Balkanu i kratkim vezama preko susednih granica. Izaberite datum da biste videli dostupne polaske.",
+  "Back to planner": "Nazad na planer",
+  "Rail notices and sources": "Železnička obaveštenja i izvori",
+  "Skip to coverage and plans": "Pređi na pokrivenost i planove",
+  "Kosovo region": "Region Kosova",
+  "Prishtinë ↔ Pejë has local passenger trains. Trainkos marks the Skopje route out of service. This is a separate corridor, not a connection from the Serbian network, and is not yet in our search.": "Na liniji Priština ↔ Peć saobraćaju lokalni putnički vozovi. Trainkos navodi da linija do Skoplja nije u saobraćaju. Ova odvojena linija nije povezana sa mrežom u Srbiji i još nije dostupna u našoj pretrazi.",
+  "Serbia": "Srbija",
+  "Route search, a rail map and same-day trips. Coverage varies by date. After 12 December, selected corridors still use provisional times.": "Pretraga putovanja, mapa i povratak istog dana. Pokrivenost zavisi od datuma. Posle 12. decembra pojedine linije još imaju nepotvrđene polaske.",
+  "Cross-border search": "Pretraga međunarodnih linija",
+  "Subotica ↔ Szeged and Belgrade ↔ Bar on dates with loaded timetables. A separate Zagreb ↔ Ljubljana test corridor is not linked to the Serbian network.": "Subotica ↔ Segedin i Beograd ↔ Bar za datume sa učitanim redom vožnje. Odvojena probna linija Zagreb ↔ Ljubljana nije povezana sa mrežom u Srbiji.",
+  "Serbia: confirmed schedules first": "Srbija: prvo potvrđeni redovi vožnje",
+  "Replace provisional times with verified passenger timetables as they are published.": "Zameniti nepotvrđene polaske proverenim putničkim redom vožnje čim bude objavljen.",
+  "Montenegro: local network": "Crna Gora: lokalna mreža",
+  "Add Bar–Podgorica–Bijelo Polje and Podgorica–Nikšić once we have current data we can publish.": "Dodati Bar–Podgorica–Bijelo Polje i Podgorica–Nikšić kada budemo imali ažurne podatke koje možemo da objavimo.",
+  "Bosnia and Herzegovina: Zvornik Novi": "Bosna i Hercegovina: Zvornik Novi",
+  "Add the announced Belgrade link after checking both directions. Sarajevo–Mostar–Ploče is a separate corridor, not an onward rail connection from Zvornik.": "Dodati najavljenu vezu sa Beogradom nakon provere oba smera. Sarajevo–Mostar–Ploče je zasebna linija, bez železničke veze iz Zvornika.",
+  "Trainkos timetable": "Red vožnje Trainkos",
+  "More about JugoRail": "Više o sajtu JugoRail",
   "Rail updates": "Železničke vesti",
   "Rail updates | JugoRail": "Železničke vesti | JugoRail",
   "Last reviewed:": "Poslednja provera:",
@@ -454,7 +476,7 @@ export function setLanguage(language) {
   try { globalThis.localStorage?.setItem(preference, language); } catch { /* Optional. */ }
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;
-    if (document.querySelector('#news-heading')) document.title = t('Rail updates | JugoRail', language);
+    if (document.querySelector('#news-heading')) document.title = t('Coverage & plans | JugoRail', language);
     if (document.querySelector('#guide-heading')) document.title = t('Train guide | JugoRail', language);
     for (const button of languageButtons || []) button.setAttribute('aria-pressed', String(button.lang === language));
     if (document.body) translateTree(document.body);
