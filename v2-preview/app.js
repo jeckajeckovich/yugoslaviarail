@@ -1,3 +1,5 @@
+import { enhanceStationSelects, focusStationCombobox, prepareStationComboboxSubmission, syncStationComboboxes } from './station-search.mjs?v=ux1';
+import { nearestBoxPoint, placeMapLabels } from './map-labels.mjs?v=ux1';
 import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=month1';
 import { hasOperatorDates, matchesOperatorDate, operatorFallbackKey, transferBufferMinutes } from './timetable-validity.mjs';
 
@@ -45,6 +47,7 @@ const serviceStopMarkers = document.querySelector('.service-stop-markers');
 const serviceTrainLabel = document.querySelector('.service-train-label');
 const itineraryLabelLayer = document.querySelector('.itinerary-map-labels');
 let itineraryMapPoints = [];
+let mapLabelMode = 'network';
 let itineraryLayoutFrame = null;
 const routeElements = new Map([...document.querySelectorAll('[data-route-id]')].map((route) => [route.dataset.routeId, route]));
 const svg = document.querySelector('.rail-map');
@@ -187,72 +190,118 @@ const renderNetworkMap = (networkServices = services) => {
   }
   nodes.sort((a, b) => Number(a.classList.contains('main-station')) - Number(b.classList.contains('main-station')));
   svg.querySelector('.stations').replaceChildren(...nodes);
+  scheduleItineraryLabels();
 };
 
 const scheduleItineraryLabels = () => {
-  if (!itineraryMapPoints.length || itineraryLayoutFrame !== null) return;
+  if (itineraryLayoutFrame !== null) return;
   itineraryLayoutFrame = requestAnimationFrame(() => {
     itineraryLayoutFrame = null;
     renderItineraryLabels();
   });
 };
 
-const renderItineraryLabels = () => {
-  itineraryLabelLayer.replaceChildren();
-  if (!itineraryMapPoints.length) return;
+const mapLabelProjection = () => {
   const [viewX, viewY, viewW, viewH] = currentMapView();
-  const scale = Math.min(svg.clientWidth / viewW, svg.clientHeight / viewH);
-  if (!(scale > 0)) return;
-  const units = (pixels) => pixels / scale;
-  const edge = units(5), gap = units(9), boxGap = units(5);
-  const visible = itineraryMapPoints.filter(({ point }) =>
-    point.x >= viewX && point.x <= viewX + viewW && point.y >= viewY && point.y <= viewY + viewH);
-  const occupied = visible.map(({ point }) => ({
-    x: point.x - units(5), y: point.y - units(5), w: units(10), h: units(10)
-  }));
-  const score = (box) => occupied.reduce((sum, other) => sum +
-    Math.max(0, Math.min(box.x + box.w + boxGap, other.x + other.w) - Math.max(box.x - boxGap, other.x)) *
-    Math.max(0, Math.min(box.y + box.h + boxGap, other.y + other.h) - Math.max(box.y - boxGap, other.y)), 0);
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  for (const { name, point, role } of visible) {
-    const group = mapMarkup('g', { class: 'itinerary-label', 'data-label-role': role, 'data-station-label': name });
-    const label = mapMarkup('text', { x: 0, y: 0, 'font-size': units(13) }, name);
-    group.append(label);
-    itineraryLabelLayer.append(group);
-    let metrics = label.getBBox();
-    if (metrics.width > viewW - edge * 2 - units(16)) {
-      label.setAttribute('font-size', Math.max(units(9), units(13) * (viewW - edge * 2 - units(16)) / metrics.width));
-      metrics = label.getBBox();
-    }
-    const w = metrics.width + units(12), h = metrics.height + units(6);
-    const offsets = [
-      [gap, -h - gap], [gap, gap], [-w - gap, -h - gap], [-w - gap, gap],
-      [-w / 2, -h - gap], [-w / 2, gap], [gap, -h / 2], [-w - gap, -h / 2]
-    ];
-    for (const dy of [-2, 2, -3, 3, -4, 4]) {
-      offsets.push([gap, dy * (h + boxGap)], [-w - gap, dy * (h + boxGap)], [-w / 2, dy * (h + boxGap)]);
-    }
-    const best = offsets.map(([dx, dy]) => {
-      const x = clamp(point.x + dx, viewX + edge, viewX + viewW - w - edge);
-      const y = clamp(point.y + dy, viewY + edge, viewY + viewH - h - edge);
-      const distance = Math.hypot(x + w / 2 - point.x, y + h / 2 - point.y);
-      return { x, y, w, h, score: score({ x, y, w, h }) * 100 + distance };
-    }).reduce((best, box) => box.score < best.score ? box : best);
-    occupied.push(best);
-    const leader = mapMarkup('line', {
-      x1: point.x, y1: point.y,
-      x2: clamp(point.x, best.x, best.x + w), y2: clamp(point.y, best.y, best.y + h)
-    });
-    const rect = mapMarkup('rect', { x: best.x, y: best.y, width: w, height: h, rx: units(4) });
-    label.setAttribute('x', best.x + units(6) - metrics.x);
-    label.setAttribute('y', best.y + units(3) - metrics.y);
-    group.prepend(leader, rect);
+  const scale = Math.abs(svg.getScreenCTM()?.a ?? 0);
+  if (!scale) return null;
+  return {
+    viewport: { width: viewW * scale, height: viewH * scale },
+    pixels: (point) => ({ x: (point.x - viewX) * scale, y: (point.y - viewY) * scale }),
+    world: (point) => ({ x: point.x / scale + viewX, y: point.y / scale + viewY }),
+    units: (pixels) => pixels / scale
+  };
+};
+
+const browseLabelPriorities = ['beograd centar', 'subotica', 'novi sad', 'nis', 'sarajevo', 'bar',
+  'budapest-nyugati', 'ljubljana', 'zagreb glavni kolodvor', 'szeged', 'mostar', 'podgorica', 'ploce',
+  'banja luka', 'doboj', 'petrovaradin'];
+const renderBrowseLabels = ({ viewport, pixels, world, units }) => {
+  const items = [...svg.querySelectorAll('.stations .main-station')].flatMap((node) => {
+    const name = node.dataset.networkStation;
+    const label = node.querySelector('text');
+    const point = stationCoordinates[name];
+    if (!point || !label) return [];
+    label.classList.add('map-positioned');
+    label.style.visibility = 'hidden';
+    label.style.setProperty('--map-label-size', units(viewport.width < 425 ? 9 : 11) + 'px');
+    label.setAttribute('x', 0);
+    label.setAttribute('y', 0);
+    const metrics = label.getBBox();
+    return [{ name, label, metrics, anchor: pixels(point), width: metrics.width / units(1), height: metrics.height / units(1) }];
+  });
+  const priority = (name) => {
+    const n = browseLabelPriorities.indexOf(normalizeSearch(name));
+    return n === -1 ? browseLabelPriorities.length : n;
+  };
+  items.sort((a, b) => priority(a.name) - priority(b.name));
+  for (const { item, box } of placeMapLabels(items, viewport, { markerRadius: 2, maxLeader: 13, omitCrowded: true })) {
+    const position = world(box);
+    item.label.setAttribute('x', position.x - item.metrics.x);
+    item.label.setAttribute('y', position.y - item.metrics.y);
+    item.label.style.visibility = 'visible';
   }
 };
 
-const setItineraryMap = (points = []) => {
+const renderItineraryLabels = () => {
+  itineraryLabelLayer.replaceChildren();
+  const projection = mapLabelProjection();
+  if (!projection) return;
+  if (mapLabelMode === 'network') {
+    renderBrowseLabels(projection);
+    return;
+  }
+  const { viewport, pixels, world, units } = projection;
+  const items = itineraryMapPoints.map(({ name, point, role, number }) => {
+    const group = mapMarkup('g', { class: 'itinerary-label', 'data-label-role': role, 'data-station-label': name });
+    const label = mapMarkup('text', { x: 0, y: 0, 'font-size': units(12) }, name);
+    group.append(label);
+    itineraryLabelLayer.append(group);
+    let metrics = label.getBBox();
+    const scale = 1 / units(1);
+    if (metrics.width * scale > viewport.width - 40) {
+      label.setAttribute('font-size', units(Math.max(9, 12 * (viewport.width - 40) / (metrics.width * scale))));
+      metrics = label.getBBox();
+    }
+    return { name, point, role, number, group, label, metrics, anchor: pixels(point),
+      width: metrics.width * scale + 10, height: metrics.height * scale + 4 };
+  });
+  itineraryLabelLayer.replaceChildren();
+  const markerRadius = mapLabelMode === 'journey' ? 7 : 5;
+  const placed = placeMapLabels(items, viewport, { markerRadius, omitCrowded: mapLabelMode === 'explore' });
+  for (const { item, box } of placed) {
+    if (box) {
+      const { group, label, metrics, point, anchor } = item;
+      const where = world(box);
+      const end = world(nearestBoxPoint(anchor, box));
+      const leader = mapMarkup('line', { x1: point.x, y1: point.y, x2: end.x, y2: end.y });
+      const rect = mapMarkup('rect', { x: where.x, y: where.y, width: units(box.width),
+        height: units(box.height), rx: units(4) });
+      label.setAttribute('x', where.x + units(5) - metrics.x);
+      label.setAttribute('y', where.y + units(2) - metrics.y);
+      group.prepend(leader, rect);
+      itineraryLabelLayer.append(group);
+    }
+  }
+  if (mapLabelMode === 'journey') {
+    for (const { point, anchor, number, role } of items) {
+      if (anchor.x < 0 || anchor.y < 0 || anchor.x > viewport.width || anchor.y > viewport.height) continue;
+      const pin = mapMarkup('g', {
+        class: 'itinerary-pin itinerary-pin-' + role, 'data-pin-number': number
+      });
+      pin.append(mapMarkup('circle', { cx: point.x, cy: point.y, r: units(markerRadius) }));
+      pin.append(mapMarkup('text', { x: point.x, y: point.y, 'font-size': units(8),
+        'text-anchor': 'middle', 'dominant-baseline': 'central' }, String(number)));
+      itineraryLabelLayer.append(pin);
+    }
+  }
+};
+
+const setItineraryMap = (points = [], mode = 'journey') => {
   itineraryMapPoints = points;
-  frame.classList.toggle('itinerary-focused', points.length > 0);
+  mapLabelMode = points.length ? mode : 'network';
+  frame.classList.toggle('itinerary-focused', mapLabelMode === 'journey');
+  frame.classList.toggle('explore-focused', mapLabelMode === 'explore');
   document.querySelector('[data-map-mode="network"]').hidden = !points.length;
   itineraryLabelLayer.replaceChildren();
   scheduleItineraryLabels();
@@ -843,7 +892,7 @@ const drawServices = (legs, { zoom = true, stationPath = null } = {}) => {
   serviceTrainLabel.textContent = '';
   const terminalNames = [legs[0].from, legs.at(-1).to];
   const transferNames = legs.slice(0, -1).map((leg) => leg.to);
-  const keyStations = [[terminalNames[0], 'start'], [terminalNames[1], 'end'], ...transferNames.map((name) => [name, 'transfer'])];
+  const keyStations = [[terminalNames[0], 'start'], ...transferNames.map((name) => [name, 'transfer']), [terminalNames[1], 'end']];
   const markerPoints = [];
   const seen = new Set();
   for (const [name, role] of keyStations) {
@@ -851,17 +900,10 @@ const drawServices = (legs, { zoom = true, stationPath = null } = {}) => {
     const point = stationCoordinates[name];
     if (!point || seen.has(key)) continue;
     seen.add(key);
-    markerPoints.push({ name, point, role });
+    markerPoints.push({ name, point, role, number: markerPoints.length + 1 });
   }
   const markerNames = [...new Set([...(stationPath || []), ...terminalNames, ...transferNames, ...legs.flatMap((leg) => [leg.from, leg.to])])];
-  serviceStopMarkers.replaceChildren(...markerPoints.map(({ name, point, role }) => {
-    const marker = mapMarkup('circle', {
-      class: 'itinerary-stop itinerary-stop-' + role, cx: point.x, cy: point.y, r: 7.5,
-      'data-itinerary-stop': name
-    });
-    marker.append(mapMarkup('title', {}, name));
-    return marker;
-  }));
+  serviceStopMarkers.replaceChildren();
   setItineraryMap(markerPoints);
   if (zoom) zoomToPoints(markerNames.map((station) => stationCoordinates[station]).filter(Boolean));
   renderServices();
@@ -1509,18 +1551,20 @@ const renderExploreMap = (originStation, journeys) => {
   routeElements.forEach((item) => item.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
   serviceTrainLabel.textContent = '';
-  setItineraryMap();
   const originPoint = stationCoordinates[originStation];
   const markers = [];
   if (originPoint) markers.push(`<circle class="service-stop explore-origin" cx="${originPoint.x}" cy="${originPoint.y}" r="14"><title>${exploreEscape(originStation)}</title></circle>`);
   const points = [originPoint];
+  const signposts = originPoint ? [{ name: originStation, point: originPoint, role: 'start' }] : [];
   for (const { city, to, route } of journeys) {
     const point = stationCoordinates[to];
     if (!point) continue;
     points.push(point);
+    signposts.push({ name: city.name, point, role: 'destination' });
     markers.push(`<circle class="service-stop reachability-stop ${exploreTransferClass(route.transfers)}" cx="${point.x}" cy="${point.y}" r="10"><title>${exploreEscape(city.name)} · ${durationLabel(route.elapsedMinutes)} · ${exploreTransfers(route.transfers)}</title></circle>`);
   }
   serviceStopMarkers.innerHTML = markers.join('');
+  setItineraryMap(signposts, 'explore');
   if (points.filter(Boolean).length > 1) zoomToPoints(points.filter(Boolean));
 };
 
@@ -1539,6 +1583,7 @@ const clearExploreResult = () => {
 };
 
 const runUnifiedReachability = async () => {
+  if (!prepareStationComboboxSubmission('explore-station')) return;
   const request = ++exploreScanVersion;
   const submit = document.querySelector('#run-reachability');
   const cityName = document.querySelector('#explore-station').value;
@@ -1925,6 +1970,7 @@ const setSearchLoading = (isLoading) => {
 };
 
 const runJourneySearch = async () => {
+  if (!prepareStationComboboxSubmission('from-station', 'to-station')) return;
   if (isJourneySearchRunning || document.querySelector('#from-station').options.length < 2) return;
   isJourneySearchRunning = true;
   setSearchLoading(true);
@@ -1963,14 +2009,15 @@ const setAtlasSection = (section = 'planner', { focus = true } = {}) => {
 
   if (services.length) displayPlannerMode();
   if (section === 'planner' && focus) {
-    document.querySelector('#from-station')?.focus();
+    focusStationCombobox('from-station');
   }
   if (section === 'explore') {
-    if (focus) document.querySelector('#explore-station')?.focus();
+    if (focus) focusStationCombobox('explore-station');
   }
 };
 
 const attachUiHandlers = () => {
+  enhanceStationSelects('from-station', 'to-station', 'explore-station');
   drawMapBackdrop();
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(scheduleItineraryLabels).observe(svg);
@@ -2064,6 +2111,7 @@ const attachUiHandlers = () => {
     if (![...from.options].some((item) => item.value === journey.from) || ![...to.options].some((item) => item.value === journey.to)) return;
     from.value = journey.from;
     to.value = journey.to;
+    syncStationComboboxes('from-station', 'to-station');
     document.querySelector('#journey-date').value = journey.dateValue;
     runJourneySearch();
   });
@@ -2092,6 +2140,7 @@ const attachUiHandlers = () => {
     const origin = document.querySelector('#from-station');
     const destination = document.querySelector('#to-station');
     [origin.value, destination.value] = [destination.value, origin.value];
+    syncStationComboboxes('from-station', 'to-station');
   });
   document.querySelector('#find-route-button').addEventListener('click', runJourneySearch);
   const stationCard = document.querySelector('.map-station-card');
@@ -2110,9 +2159,10 @@ const attachUiHandlers = () => {
     const input = document.querySelector('#' + button.dataset.planStation + '-station');
     if (![...input.options].some((option) => option.value === stationName.textContent)) return;
     input.value = stationName.textContent;
+    syncStationComboboxes(input.id);
     closeMapStation();
     setAtlasSection('planner', { focus: false });
-    input.focus();
+    focusStationCombobox(input.id);
   }));
   const openNetworkStation = (target) => {
     if (suppressMapClick) return;
@@ -2143,6 +2193,7 @@ const attachUiHandlers = () => {
     if (!button) return;
     const station = button.dataset.stationName;
     document.querySelector('#explore-station').value = station;
+    syncStationComboboxes('explore-station');
     setAtlasSection('explore');
     if (button.dataset.stationAction === 'direct') { document.querySelector('#explore-transfer-limit').value = '0'; document.querySelector('#explore-time-limit').value = '720'; }
     if (button.dataset.stationAction === 'one-transfer') { document.querySelector('#explore-transfer-limit').value = '1'; document.querySelector('#explore-time-limit').value = '720'; }

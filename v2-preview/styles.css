@@ -389,12 +389,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .map-footer { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 14px 9px; }
 .map-footer .map-caption { margin: 6px 0; }
 .show-network-map:not([hidden]) { flex: none; min-height: 38px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--accent-dark); font-weight: 700; cursor: pointer; }
-@media (max-width: 650px) {
-  .stations [data-network-station="Petrovaradin"] text { display: none; }
-  .stations [data-network-station="Petrovaradin"]:hover text,
-  .stations [data-network-station="Petrovaradin"]:focus text { display: block; }
-  .itinerary-focused .stations [data-network-station="Petrovaradin"] text { display: none; }
-}
+
 
 /* Serbia-first planner; international timetable coverage requires an opt-in. */
 .planner-network-switch { margin: 0 0 13px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f6faf9; }
@@ -444,3 +439,29 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .timetable-source-guide dt { margin: 6px 0 0; font-weight: 700; }
 .timetable-source-guide dd { margin: 1px 0; }
 .timetable-live-note, .timetable-unconfirmed { font-size: .86rem; color: #3d5354; }
+
+.station-canonical-select[hidden], .station-suggestion-panel[hidden], .station-search-status[hidden] { display: none !important; }
+.station-combobox { display: block; position: relative; min-width: 0; letter-spacing: normal; text-transform: none; }
+.station-combobox input { box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: #f9fbfb; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 740; }
+.route-fields .station-combobox { margin-bottom: 10px; }
+.station-combobox input[aria-invalid="true"] { border-color: #a74629; }
+.station-suggestion-panel { position: absolute; inset-inline: 0; top: calc(100% + 3px); max-height: min(240px, 45vh); overflow: auto; overscroll-behavior: contain; z-index: 50; background: white; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 20px #142d3225; }
+.station-suggestions { display: grid; padding: 3px; }
+.station-suggestions [role="option"] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; justify-content: space-between; padding: 9px; min-height: 42px; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; color: var(--ink); font-size: .93rem; }
+.station-suggestions [role="option"]:hover, .station-suggestions [aria-selected="true"] { background: #e7f0ed; }
+.station-suggestions small, .station-search-status { color: var(--muted); }
+.station-search-status { display: block; margin: 5px 8px 9px; line-height: 1.35; font-size: .85rem; }
+.station-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Label sizes and attachment distances are measured in rendered pixels. */
+.stations .main-station text.map-positioned { font-size: var(--map-label-size); stroke-width: 3px; }
+.explore-focused .stations text,
+.explore-focused .schematic-country-label,
+.explore-focused .schematic-water-label { display: none !important; }
+.explore-focused .stations { opacity: .35; }
+.explore-focused .network-line { stroke-opacity: .28; }
+.explore-focused .itinerary-label rect { stroke: #17685e; }
+.explore-focused .itinerary-label line { stroke: #17685e; }
+.itinerary-pin circle { fill: #a74629; stroke: #fff; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.itinerary-pin-transfer circle { fill: #fff; stroke: #a74629; stroke-width: 1.7px; }
+.itinerary-pin text { fill: #fff; font-weight: 790; }
+.itinerary-pin-transfer text { fill: #8b391f; }
