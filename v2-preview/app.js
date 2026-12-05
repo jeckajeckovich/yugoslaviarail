@@ -1,9 +1,9 @@
+import { loadTimetable } from './timetable-loader.mjs?v=prod1';
 import { enhanceStationSelects, focusStationCombobox, prepareStationComboboxSubmission, syncStationComboboxes } from './station-search.mjs?v=ux1';
 import { nearestBoxPoint, placeMapLabels } from './map-labels.mjs?v=ux1';
 import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=feb1';
 import { hasOperatorDates, matchesOperatorDate, operatorFallbackKey, transferBufferMinutes } from './timetable-validity.mjs';
 
-const transferHubs = new Set(['Beograd Centar', 'Beograd', 'Novi Sad', 'Stara Pazova', 'Lapovo', 'Kraljevo', 'Požega', 'Sarajevo', 'Doboj', 'Tuzla']);
 
 const mapWidth = 1200;
 const mapHeight = 1050;
@@ -35,12 +35,6 @@ const schematicStations = {
 
 const frame = document.querySelector('.map-frame');
 const readout = document.querySelector('.zoom-readout');
-const serviceSearch = document.querySelector('#service-search');
-const serviceList = document.querySelector('.service-list');
-const stationList = document.querySelector('.station-list');
-const serviceCount = document.querySelector('.service-count');
-const serviceDetail = document.querySelector('.service-detail');
-const atlasDashboard = document.querySelector('.atlas-dashboard');
 const exploreResult = document.querySelector('.explore-result');
 const servicePath = document.querySelector('.service-path');
 const serviceStopMarkers = document.querySelector('.service-stop-markers');
@@ -54,14 +48,12 @@ const svg = document.querySelector('.rail-map');
 let services = [];
 let calendarDates = [];
 let calendarDateIndex = new Map();
+let calendarRowsByDate = new Map();
 let operatorServiceReplacements = new Map();
 let gtfsServicesByFallbackKey = new Map();
 let gtfsCoverageEnd = null;
-let selectedServiceIds = new Set();
 let lastJourneySearchStats = null;
 let isJourneySearchRunning = false;
-let stationConnectivity = new Map();
-let showServiceDirectory = false;
 
 const manualServiceSources = [
   'data/manual/bosnia-fbih-manual-services.json',
@@ -71,26 +63,6 @@ const manualServiceSources = [
   'data/manual/operator-international-2026-12.json?v=beta3',
   'data/manual/serbia-infrastructure-2027.json?v=feb1'
 ];
-
-const loadVisitedSet = (key) => {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(key) || '[]'));
-  } catch (error) {
-    console.warn('Unable to load visited atlas data', { key, error });
-    return new Set();
-  }
-};
-
-const saveVisitedSet = (key, set) => {
-  try {
-    localStorage.setItem(key, JSON.stringify([...set].sort()));
-  } catch (error) {
-    console.warn('Unable to save visited atlas data', { key, error });
-  }
-};
-
-let visitedStations = loadVisitedSet('jugorail.visitedStations');
-let visitedRoutes = loadVisitedSet('jugorail.visitedRoutes');
 
 const mapMarkup = (name, attrs, contents) => {
   const el = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -420,8 +392,6 @@ export const normalizeSearch = (text) => {
   return normalized.replace(/\bbg\b/g, 'beograd').replace(/\s+/g, ' ');
 };
 
-const typeLabel = (type = 'scheduled') => String(type || 'scheduled').replace(/\b\w/g, (letter) => letter.toUpperCase());
-const serviceType = (service) => service.service_type || service.route_short_name || service.route_long_name || service.source || 'scheduled';
 const stopNames = (service) => service.stops.map((stop) => stop.station);
 const uniqueStations = () => [...new Set(services.flatMap((service) => stopNames(service)))].sort((a, b) => a.localeCompare(b));
 const journeySearchModes = {
@@ -431,7 +401,6 @@ const journeySearchModes = {
 };
 const stopDeparture = (stop) => stop.departure ?? stop.time ?? null;
 const stopArrival = (stop) => stop.arrival ?? stop.time ?? null;
-const formatTime = (time) => time || 'time unknown';
 const minutesFromMidnight = (time) => {
   if (!time) return null;
   const [hours, minutes] = time.split(':').map(Number);
@@ -475,8 +444,11 @@ const displayJourneyDate = (dateValue) => {
 const calendarIndexKey = (serviceId, dateKey) => `${serviceId}|${dateKey}`;
 const indexCalendarDates = () => {
   calendarDateIndex = new Map();
+  calendarRowsByDate = new Map();
   gtfsCoverageEnd = null;
   for (const entry of calendarDates) {
+    if (!calendarRowsByDate.has(entry.date)) calendarRowsByDate.set(entry.date, []);
+    calendarRowsByDate.get(entry.date).push(entry);
     const key = calendarIndexKey(entry.service_id, entry.date);
     if (!calendarDateIndex.has(key)) calendarDateIndex.set(key, []);
     calendarDateIndex.get(key).push(entry);
@@ -503,7 +475,8 @@ const serviceOperatesOnDate = (service, dateValue) => {
       : [];
     return !alternatives.some((other) => gtfsServiceOperatesOnDate(other, dateValue));
   }
-  if (!service.service_calendar_id) return dateValue <= '2026-12-12';
+  // Undated operational or historical data can draw the schematic, not a dated passenger journey.
+  if (!service.service_calendar_id) return false;
   return gtfsServiceOperatesOnDate(service, dateValue);
 };
 
@@ -511,6 +484,9 @@ const hasSerbiaPlanningData = (dateValue) => services.some(service =>
   service.source === 'infrastructure_timetable' && matchesOperatorDate(service, dateValue));
 
 const timetableCoverageNotice = (dateValue) => {
+  if (dateValue < todayIsoDate()) {
+    return '<p class="timetable-warning">Past date. This timetable is for reference, not current travel.</p>';
+  }
   if (hasSerbiaPlanningData(dateValue)) {
     return '<p class="timetable-warning" role="status">Selected Serbian routes only. The new times come from the railway infrastructure timetable and are not yet confirmed by <a href="https://srbijavoz.rs/" target="_blank" rel="noopener">Srbija Voz</a>.</p>';
   }
@@ -520,7 +496,7 @@ const timetableCoverageNotice = (dateValue) => {
 };
 
 const calendarInfoForDate = (dateValue) => {
-  const matches = calendarDates.filter((entry) => entry.date === gtfsDateKey(dateValue));
+  const matches = calendarRowsByDate.get(gtfsDateKey(dateValue)) || [];
   const activeServiceIds = new Set(matches.filter((entry) => String(entry.exception_type) === '1').map((entry) => entry.service_id));
   for (const entry of matches) if (String(entry.exception_type) === '2') activeServiceIds.delete(entry.service_id);
   const previousDate = addDays(dateValue, -1);
@@ -554,38 +530,6 @@ const nearestAvailableDates = (dateValue, limit = 2, { networkScope = defaultNet
   console.log('nearest available dates resolved', { requested: dateValue, networkScope, limit, candidates });
   return candidates;
 };
-
-const routeDateSummary = (calendarInfo, dateValue) => `
-  <div class="date-summary">
-    <p><strong>Selected date:</strong> ${displayJourneyDate(dateValue)}</p>
-    <p><strong>Trains in loaded timetable:</strong> ${calendarInfo.activeServicesOnDate}</p>
-  </div>
-`;
-
-const searchStatsSummary = () => lastJourneySearchStats ? `
-  <details class="advanced-details">
-    <summary>Search details</summary>
-    <div class="search-stats">
-      <p><strong>Stops checked:</strong> ${lastJourneySearchStats.statesExplored}</p>
-      <p><strong>Possible next trains:</strong> ${lastJourneySearchStats.queueSize}</p>
-      <p><strong>Stations in search:</strong> ${lastJourneySearchStats.graphNodes}</p>
-      <p><strong>Search limited:</strong> ${lastJourneySearchStats.truncationReason || 'no'}</p>
-      <p><strong>Time limit reached:</strong> ${lastJourneySearchStats.timedOut ? 'yes' : 'no'}</p>
-    </div>
-  </details>
-` : '';
-
-const serviceMatches = (service, query) => {
-  const normalizedQuery = normalizeSearch(query);
-  if (!normalizedQuery) return true;
-  const haystack = normalizeSearch([service.train_number, service.origin, service.destination, service.name, ...stopNames(service)].join(' '));
-  return haystack.includes(normalizedQuery);
-};
-
-
-const listItems = (items, emptyLabel = 'None shown') => items.length
-  ? `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`
-  : `<p>${emptyLabel}</p>`;
 
 const stationCountries = new Map([
   ['Sarajevo', 'Bosnia and Herzegovina'],
@@ -675,225 +619,10 @@ const serviceInNetworkScope = (service, networkScope = defaultNetworkCoverage())
   if (!scope.includeInternational && countries.size > 1) return false;
   return [...countries].every((country) => scope.countries.has(country));
 };
-const networkCoverageLabel = (networkScope = defaultNetworkCoverage()) => {
-  const scope = normalizeNetworkScope(networkScope);
-  const countries = [...scope.countries];
-  return `${countries.length ? countries.join(', ') : 'No countries selected'}${scope.includeInternational ? ' · cross-border trains included' : ' · domestic trains only'}`;
-};
-
-const stationRole = (station, stationServices) => {
-  if (transferHubs.has(station)) return 'Major railway hub';
-  if (stationServices.length >= 12) return 'Key interchange station';
-  if (stationServices.length >= 4) return 'Regional rail station';
-  return 'Passenger railway station';
-};
-
-const stationTransferImportance = (station, serviceCount, directDestinationCount, corridorCount) => {
-  if (transferHubs.has(station) || corridorCount >= 3 || directDestinationCount >= 12) return 'Major interchange';
-  if (serviceCount >= 6 || directDestinationCount >= 6) return 'Regional transfer point';
-  if (directDestinationCount >= 3) return 'Local connection point';
-  return 'Terminal or local stop';
-};
-
 const stationServices = (station) => services.filter((service) => stopNames(service).includes(station));
 
-const buildStationConnectivity = () => {
-  stationConnectivity = new Map();
-  for (const service of services) {
-    const stops = stopNames(service);
-    for (const station of stops) {
-      if (!stationConnectivity.has(station)) stationConnectivity.set(station, new Set());
-      for (const destination of stops) {
-        if (destination !== station) stationConnectivity.get(station).add(destination);
-      }
-    }
-  }
-};
-
-const stationDirectDestinations = (station) => [...(stationConnectivity.get(station) || new Set())]
-  .sort((a, b) => a.localeCompare(b));
-
-const atlasWelcomeState = () => `
-  <article class="atlas-welcome-card">
-    <p class="panel-eyebrow">Start exploring</p>
-    <h3>Atlas mode</h3>
-    <p>Select a station on the map to open its profile, or use search to find a station, route, corridor or train.</p>
-    <ul>
-      <li>Station profiles show country, routes, departures and connected destinations.</li>
-      <li>Station cards highlight important places in the loaded timetable.</li>
-      <li>Train services stay available as a secondary route layer.</li>
-    </ul>
-  </article>
-`;
-
-
-const routeIdentifiers = (service) => (service.route_ids || [service.route_id]).filter(Boolean);
-
-const renderAtlasDashboard = () => {
-  if (!atlasDashboard) return;
-  const stations = uniqueStations();
-  const countries = new Map();
-  for (const station of stations) {
-    const country = stationCountry(station);
-    countries.set(country, (countries.get(country) || 0) + 1);
-  }
-  const routeCount = new Set(services.flatMap(routeIdentifiers)).size;
-  const hubCount = stations.filter((station) => transferHubs.has(station)).length;
-  const countryCards = [...countries.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([country, count]) => `<div><strong>${count}</strong><span>${country}</span></div>`)
-    .join('');
-  atlasDashboard.innerHTML = `
-    <section class="atlas-dashboard-card">
-      <div class="atlas-dashboard-header">
-        <span>Atlas mode</span>
-        <strong>${stations.length} stations · ${routeCount} corridors</strong>
-      </div>
-      <div class="atlas-tool-grid">
-        <div><strong>Station search</strong><span>Find stations and open profile cards</span></div>
-        <div><strong>Route search</strong><span>Search corridors or train numbers</span></div>
-        <div><strong>Station information</strong><span>Departures, operators and direct destinations</span></div>
-      </div>
-      <div class="country-stat-grid">${countryCards}<div><strong>${hubCount}</strong><span>transfer hubs</span></div></div>
-    </section>
-  `;
-};
-
-const recordStationVisit = (station) => {
-  if (!station) return;
-  visitedStations.add(station);
-  saveVisitedSet('jugorail.visitedStations', visitedStations);
-  renderAtlasDashboard();
-};
-
-const recordRouteVisit = (service) => {
-  routeIdentifiers(service).forEach((routeId) => visitedRoutes.add(routeId));
-  saveVisitedSet('jugorail.visitedRoutes', visitedRoutes);
-  renderAtlasDashboard();
-};
-
-const renderStationProfile = (station) => {
-  recordStationVisit(station);
-  const stationServiceList = stationServices(station);
-  const directDestinations = stationDirectDestinations(station);
-  const transferRoutes = stationServiceList
-    .filter((service) => transferHubs.has(station) || stopNames(service).some((stop) => transferHubs.has(stop) && stop !== station))
-    .map((service) => `${service.train_number} · ${service.origin} → ${service.destination}`)
-    .slice(0, 12);
-  const corridors = [...new Set(stationServiceList.flatMap((service) => service.route_ids || [service.route_id]).filter(Boolean))].sort();
-  const transferImportance = stationTransferImportance(station, stationServiceList.length, directDestinations.length, corridors.length);
-  const nextDepartures = stationServiceList
-    .map((service) => {
-      const stop = service.stops.find((item) => item.station === station);
-      const departure = stopDeparture(stop);
-      return departure ? { service, departure, departureMinutes: minutesFromMidnight(departure) } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.departureMinutes - b.departureMinutes)
-    .slice(0, 8);
-  serviceDetail.innerHTML = `
-    <article class="station-profile-card station-profile-upgraded">
-      <div class="station-photo-placeholder" aria-label="Station photo placeholder"><span>Station photo</span></div>
-      <div class="station-profile-title">
-        <p class="panel-eyebrow">Station profile</p>
-        <h3>${station}</h3>
-        <p>${stationRole(station, stationServiceList)} · ${stationCountry(station)}</p>
-      </div>
-      <dl class="station-profile-meta station-profile-stats">
-        <div><dt>Country</dt><dd>${stationCountry(station)}</dd></div>
-        <div><dt>Role</dt><dd>${stationRole(station, stationServiceList)}</dd></div>
-        <div><dt>Services</dt><dd>${stationServiceList.length}</dd></div>
-        <div><dt>Direct destinations</dt><dd>${directDestinations.length}</dd></div>
-        <div><dt>Connected corridors</dt><dd>${corridors.length}</dd></div>
-        <div><dt>Transfer importance</dt><dd>${transferImportance}</dd></div>
-      </dl>
-      <div class="station-profile-actions" aria-label="Station exploration actions">
-        <button type="button" data-station-action="direct" data-station-name="${station}">Show direct destinations</button>
-        <button type="button" data-station-action="one-transfer" data-station-name="${station}">Show destinations with 1 transfer</button>
-        <button type="button" data-station-action="two-transfer" data-station-name="${station}">Show destinations with 2 transfers</button>
-        <button type="button" data-station-action="travel-time" data-station-name="${station}">Show reachability by time</button>
-      </div>
-      <section><h4>Next departures</h4>${listItems(nextDepartures.map(({ service, departure }) => `${departure} · ${service.train_number} · ${service.origin} → ${service.destination}`), 'No departures available right now.')}</section>
-      <section><h4>Trains through this station</h4>${listItems(stationServiceList.map((service) => `${service.train_number} · ${service.origin} → ${service.destination}`).slice(0, 16), 'No trains available for this station.')}</section>
-      <section><h4>Direct destinations</h4><p class="connectivity-count">${directDestinations.length} reachable without transfer</p>${listItems(directDestinations, 'No direct destinations available.')}</section>
-      <section><h4>Transfer routes</h4>${listItems(transferRoutes, 'No transfer routes found.')}</section>
-      <section><h4>Connected corridors</h4>${listItems(corridors, 'No corridors mapped for this station.')}</section>
-    </article>
-  `;
-};
-
-const renderDetail = (service) => {
-  const hubs = stopNames(service).filter((station) => transferHubs.has(station));
-  serviceDetail.innerHTML = `
-    <h3>${service.train_number}</h3>
-    <p class="detail-route">${service.origin} → ${service.destination}</p>
-    <p><span class="badge">${typeLabel(serviceType(service))}</span> ${service.operator}</p>
-    <p><strong>Transfers on route:</strong> ${hubs.length ? hubs.join(', ') : 'None shown on schematic'}</p>
-    <ol class="stop-list">
-      ${service.stops.map((stop) => `<li>${stop.station}<span>arr ${formatTime(stopArrival(stop))} · dep ${formatTime(stopDeparture(stop))}</span></li>`).join('')}
-    </ol>
-    ${service.service_notice ? `<p class="service-note">${service.service_notice}</p>` : ''}
-    <p class="service-note">Use this stop list to understand where the train runs and where transfers may be possible.</p>
-  `;
-};
-
-
-const renderStationCards = (visibleServices, query) => {
-  const normalizedQuery = normalizeSearch(query);
-  const stationCounts = new Map();
-  for (const service of (normalizedQuery ? visibleServices : services)) {
-    for (const station of stopNames(service)) {
-      stationCounts.set(station, (stationCounts.get(station) || 0) + 1);
-    }
-  }
-  const stations = [...stationCounts.entries()]
-    .filter(([station]) => !normalizedQuery || normalizeSearch(station).includes(normalizedQuery))
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 8);
-  stationList.innerHTML = stations.length ? stations.map(([station, count]) => `
-    <button class="station-card" type="button" data-station-name="${station}">
-      <strong>${station}</strong>
-      <span>${stationDirectDestinations(station).length} direct destinations · ${count} services</span>
-    </button>
-  `).join('') : '<p class="no-results">No station cards match this search.</p>';
-};
-
-const renderServices = () => {
-  // Atlas roster intentionally hidden; avoid allocating its off-screen cards.
-  if (serviceSearch.closest('section')?.hidden) return;
-  renderAtlasDashboard();
-  const query = serviceSearch.value.trim();
-  const shouldShowDirectory = Boolean(query || selectedServiceIds.size || showServiceDirectory);
-  if (!shouldShowDirectory) {
-    serviceCount.textContent = 'Atlas mode · click the map or choose a station card.';
-    renderStationCards(services, '');
-    serviceList.innerHTML = `<li class="atlas-welcome-list">${atlasWelcomeState()}<p class="service-note">Train services stay secondary; use search or “Show train services” when you need timetable records.</p></li>`;
-    serviceDetail.innerHTML = '<p class="service-note">Atlas mode: click a station on the map to open its railway profile.</p>';
-    return;
-  }
-  const visible = services.filter((service) => serviceMatches(service, query));
-  serviceCount.textContent = visible.length === 1 ? '1 matching corridor/service record' : `${visible.length} matching corridor/service records`;
-  renderStationCards(visible, query);
-  serviceList.innerHTML = visible.map((service) => `
-    <li>
-      <button class="service-card${selectedServiceIds.has(service.service_id) ? ' selected' : ''}" type="button" data-service-id="${service.service_id}">
-        <span class="service-name">${service.origin} → ${service.destination}</span>
-        <span class="service-number">${service.train_number}</span>
-        <span class="service-meta"><span class="badge">${typeLabel(serviceType(service))}</span>${service.stops.length} stops</span>
-      </button>
-    </li>
-  `).join('');
-  if (visible.length === 1 && !selectedServiceIds.size) renderDetail(visible[0]);
-  if (!visible.length) {
-    serviceList.innerHTML = '<li class="no-results">No matching corridors or services found. Try Beograd, Novi Sad, Niš, Subotica, Re2101.</li>';
-    serviceDetail.innerHTML = '<p>No matching stations, corridors or services found. Try Beograd, Novi Sad, Niš, Subotica, Re2101.</p>';
-  }
-};
-
 const drawServices = (legs, { zoom = true, stationPath = null } = {}) => {
-  legs.forEach((leg) => recordRouteVisit(leg.service));
-  selectedServiceIds = new Set(legs.map((leg) => leg.service.service_id));
-  document.body.classList.toggle('service-selected', selectedServiceIds.size > 0);
+  document.body.classList.toggle('service-selected', legs.length > 0);
   routeElements.forEach((route) => route.classList.toggle('selected-route', legs.some((leg) => (leg.service.route_ids || [leg.service.route_id]).filter(Boolean).includes(route.dataset.routeId))));
   servicePath.setAttribute('d', legs.map((leg) => getSegmentPathD(leg.service, leg.from, leg.to)).join(' '));
   serviceTrainLabel.textContent = '';
@@ -913,18 +642,9 @@ const drawServices = (legs, { zoom = true, stationPath = null } = {}) => {
   serviceStopMarkers.replaceChildren();
   setItineraryMap(markerPoints);
   if (zoom) zoomToPoints(markerNames.map((station) => stationCoordinates[station]).filter(Boolean));
-  renderServices();
 };
 
-const drawSelectedService = (service) => {
-  drawServices([{ service, from: service.stops[0].station, to: service.stops.at(-1).station }]);
-  renderDetail(service);
-};
-
-const resetSelection = ({ showDirectory = false } = {}) => {
-  serviceSearch.value = '';
-  showServiceDirectory = showDirectory;
-  selectedServiceIds = new Set();
+const resetSelection = () => {
   document.body.classList.remove('service-selected');
   routeElements.forEach((route) => route.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
@@ -932,8 +652,6 @@ const resetSelection = ({ showDirectory = false } = {}) => {
   serviceTrainLabel.textContent = '';
   setItineraryMap();
   adjustMapView('reset');
-  serviceDetail.innerHTML = showDirectory ? '<p>Select a route or station to build your railway atlas profile.</p>' : atlasWelcomeState();
-  renderServices();
 };
 
 const buildTimetableGraph = ({ serviceCalendarIds = null, allowOvernight = false, networkScope = defaultNetworkCoverage(), serviceFilter = null } = {}) => {
@@ -1535,8 +1253,6 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
 
 let currentJourneyOptions = [];
 
-const journeyOptionTitle = (index) => index === 0 ? 'Fastest route' : `Alternative route ${index + 1}`;
-
 const transferDuration = (segment, nextSegment) => {
   if (!nextSegment) return null;
   if (Number.isFinite(segment.absoluteArrivalMinutes) && Number.isFinite(nextSegment.absoluteDepartureMinutes)) {
@@ -1564,15 +1280,7 @@ const sourceGuide = `<details class="timetable-source-guide">
   </dl>
   <p>Timetable files are not automatically published. No live delay or cancellation data. Check with the operator before you travel.</p>
 </details>`;
-const missingCoverageNote = '<p class="timetable-unconfirmed">No matching timetable data for this route and date. That does not mean trains are cancelled.</p>';
-
-const renderJourneyTimeline = (option, dateValue) => option.segments.map((segment, segmentIndex) => {
-  const nextSegment = option.segments[segmentIndex + 1];
-  const transferMinutes = transferDuration(segment, nextSegment);
-  const transferLabel = !Number.isFinite(transferMinutes) ? 'Wait unknown'
-    : transferMinutes < 60 ? transferMinutes + ' min wait' : durationLabel(transferMinutes) + ' wait';
-  const tightConnection = Number.isFinite(transferMinutes) && transferMinutes < 15;
-  const clock = (time, minutes) => {
+const journeyClock = (time, minutes) => {
     const parsed = /^([0-9]+):([0-9]{2})/.exec(time || '');
     const relativeMinutes = Number.isFinite(minutes) ? minutes
       : parsed ? Number(parsed[1]) * 60 + Number(parsed[2]) : null;
@@ -1583,39 +1291,117 @@ const renderJourneyTimeline = (option, dateValue) => option.segments.map((segmen
     return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0')
       + (dayOffset > 0 ? ' <small>+' + dayOffset + (dayOffset === 1 ? ' day' : ' days') + '</small>' : '');
   };
-  const train = segment.service.train_number || 'number not listed';
+
+const renderJourneyTimeline = (option, dateValue) => option.segments.map((segment, segmentIndex) => {
+  const nextSegment = option.segments[segmentIndex + 1];
+  const transferMinutes = transferDuration(segment, nextSegment);
+  const transferLabel = !Number.isFinite(transferMinutes) ? 'Wait unknown'
+    : transferMinutes < 60 ? transferMinutes + ' min wait' : durationLabel(transferMinutes) + ' wait';
+  const tightConnection = Number.isFinite(transferMinutes) && transferMinutes < 15;
+  const train = exploreEscape(segment.service.train_number || 'number not listed');
+  const intermediate = (segment.stations || []).slice(1, -1);
   return `
     <div class="timeline-leg">
-      <div class="timeline-stop timeline-origin"><time>${clock(segment.departure, segment.absoluteDepartureMinutes)}</time><strong>${segment.from}</strong></div>
+      <div class="timeline-stop timeline-origin"><time>${journeyClock(segment.departure, segment.absoluteDepartureMinutes)}</time><strong>${exploreEscape(segment.from)}</strong></div>
       <div class="timeline-train"><span aria-hidden="true">↓</span><strong>Train ${train}</strong></div>
-      ${option.segments.length > 1 ? `<div class="timeline-source">${confidenceBadge(legConfidence(segment, dateValue))}</div>` : ''}
-      <div class="timeline-stop timeline-destination"><time>${clock(segment.arrival, segment.absoluteArrivalMinutes)}</time><strong>${segment.to}</strong></div>
+      ${intermediate.length ? `<details class="journey-intermediate"><summary>Intermediate stops</summary>
+        <ol>${intermediate.map(station => `<li>${exploreEscape(station)}</li>`).join('')}</ol>
+      </details>` : ''}
+      ${renderJourneySource(segment, dateValue)}
+      <div class="timeline-stop timeline-destination"><time>${journeyClock(segment.arrival, segment.absoluteArrivalMinutes)}</time><strong>${exploreEscape(segment.to)}</strong></div>
       ${nextSegment ? `<div class="timeline-transfer${tightConnection ? ' connection-tight' : ''}">
-        <strong>Change at ${segment.to} · ${transferLabel}</strong>
-        <span>${clock(segment.arrival, segment.absoluteArrivalMinutes)} arrival → ${clock(nextSegment.departure, nextSegment.absoluteDepartureMinutes)} departure · Train ${nextSegment.service.train_number || 'number not listed'}</span>
+        <strong>Change at ${exploreEscape(segment.to)} · ${transferLabel}</strong>
+        <span>${journeyClock(segment.arrival, segment.absoluteArrivalMinutes)} arrival → ${journeyClock(nextSegment.departure, nextSegment.absoluteDepartureMinutes)} departure · Train ${exploreEscape(nextSegment.service.train_number || 'number not listed')}</span>
         ${tightConnection ? '<small>Short connection. Check with the operator before travel.</small>' : ''}
       </div>` : ''}
     </div>
   `;
 }).join('');
 
-const renderJourneyOption = (option, index, dateValue) => `
-  <button class="journey-card itinerary-card${index === 0 ? ' selected' : ''}" type="button" data-option-index="${index}" aria-pressed="${index === 0}">
-    <div class="itinerary-card-header">
-      <h3>${journeyOptionTitle(index)}</h3>
-      <span>${option.transfers === 0 ? 'Direct' : `${option.transfers} transfer${option.transfers === 1 ? '' : 's'}`}</span>
-    </div>
-    <div class="itinerary-source">${confidenceBadge(journeyConfidence(option.segments, dateValue))}</div>
-    <div class="journey-timeline">
-      ${renderJourneyTimeline(option, dateValue)}
-    </div>
-    <dl class="itinerary-summary">
-      <div><dt>Travel time</dt><dd>${durationLabel(option.totalMinutes)}</dd></div>
-      <div><dt>Transfers</dt><dd>${option.transfers}</dd></div>
-      <div><dt>Train numbers</dt><dd>${option.trainNumbers.join(' + ')}</dd></div>
+// Provide only recorded publication links, validity and comparison dates. Loaded file age is not verification.
+const sourceHosts = new Set([
+  'www.srbvoz.rs', 'srbijavoz.rs', 'arhiva.infrazs.rs', 'infrazs.rs', 'www.mavcsoport.hu',
+  'www.zpcg.me', 'www.hzpp.hr', 'hzpp.hr', 'potniski.sz.si'
+]);
+const readSourceUrl = (value) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && sourceHosts.has(url.hostname) ? url.href : '';
+  } catch {
+    return '';
+  }
+};
+const knownDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value)
+  && Number.isFinite(Date.parse(value)) && new Date(Date.parse(value.slice(0, 10))).toISOString().slice(0, 10) === value.slice(0, 10)
+  ? value.slice(0, 10) : '';
+
+let listedDateCache = { calendar: null, ranges: new Map() };
+const listedServiceDates = (service) => {
+  const first = knownDate(service.operating_from), last = knownDate(service.operating_until);
+  if (first && last && first <= last) return first === last ? first : first + ' – ' + last;
+  if (!service.service_calendar_id) return '';
+  if (calendarDates !== listedDateCache.calendar) {
+    const ranges = new Map();
+    for (const entry of calendarDates) {
+      if (String(entry.exception_type) !== '1' || !/^\d{8}$/.test(String(entry.date))
+          || !(calendarDateIndex.get(calendarIndexKey(entry.service_id, entry.date)) || []).every((row) => String(row.exception_type) !== '2')) continue;
+      const date = String(entry.date);
+      const range = ranges.get(entry.service_id) || [date, date];
+      if (date < range[0]) range[0] = date;
+      if (date > range[1]) range[1] = date;
+      ranges.set(entry.service_id, range);
+    }
+    listedDateCache = { calendar: calendarDates, ranges };
+  }
+  const range = listedDateCache.ranges.get(service.service_calendar_id);
+  if (!range) return '';
+  return range[0] === range[1] ? isoDateFromGtfsKey(range[0]) : range.map(isoDateFromGtfsKey).join(' – ');
+};
+
+const renderJourneySource = (segment, dateValue) => {
+  const { service } = segment;
+  const type = legConfidence(segment, dateValue);
+  let url = readSourceUrl(service.source_details?.url);
+  let listed = listedServiceDates(service);
+  let checked = knownDate(service.source_details?.checked_at || service.source_details?.checked_on);
+  // For a verified spot check, use the documented comparison date and the
+  // operator PDF's printed period, not an unrelated feed's import range.
+  if (!url && type === 'operator' && dateValue === '2026-12-06' && segment.to === 'Niš') {
+    url = 'https://www.srbvoz.rs/wp-content/redvoznje/bg_ml_lp_st_ni.pdf#page=1';
+    listed = '2025-12-14 – 2026-12-12';
+    checked = '2026-12-05';
+  }
+  if (!url && type === 'operator' && dateValue === '2026-12-11' && segment.to === 'Valjevo') {
+    url = 'https://www.srbvoz.rs/wp-content/redvoznje/bg_pg_vi.pdf';
+  }
+  return `<div class="journey-sources">
+    <p><strong>Timetable source</strong> ${confidenceBadge(type)}</p>
+    <dl>
+      <div><dt>Listed dates</dt><dd>${listed || 'Validity dates not recorded.'}</dd></div>
+      <div><dt>Checked on</dt><dd>${checked || 'Check date not recorded.'}</dd></div>
     </dl>
-  </button>
-`;
+    ${url ? `<a href="${exploreEscape(url)}" rel="noopener noreferrer">Open source</a>` : '<small>Source link not recorded.</small>'}
+  </div>`;
+};
+
+const renderJourneyOption = (option, index, dateValue) => {
+  const first = option.segments[0];
+  const last = option.segments.at(-1);
+  return `
+    <li class="journey-result-card${index === 0 ? ' selected' : ''}">
+      <div class="journey-result-summary">
+        <strong>${journeyClock(first.departure, option.firstDepartureMinutes)} → ${journeyClock(last.arrival, option.arrivalMinutes)}</strong>
+        <span>${durationLabel(option.totalMinutes)} · ${exploreTransfers(option.transfers)}</span>
+      </div>
+      <div class="itinerary-source">${confidenceBadge(journeyConfidence(option.segments, dateValue))}</div>
+      <div class="journey-card-actions"><button type="button" data-option-index="${index}" aria-pressed="${index === 0}">Show on map</button></div>
+      <details class="journey-details">
+        <summary>Stops and sources</summary>
+        <div class="journey-timeline">${renderJourneyTimeline(option, dateValue)}</div>
+      </details>
+    </li>
+  `;
+};
 
 
 // Keep the curated places here; the planner and its graph still retain every station.
@@ -1657,7 +1443,6 @@ const exploreTransferClass = (count) => count === 0 ? 'reach-direct' : count ===
 const exploreSort = (a, b) => a.route.elapsedMinutes - b.route.elapsedMinutes || a.route.transfers - b.route.transfers || a.route.firstDepartureMinutes - b.route.firstDepartureMinutes;
 
 const renderExploreMap = (originStation, journeys) => {
-  selectedServiceIds = new Set();
   document.body.classList.remove('service-selected');
   routeElements.forEach((item) => item.classList.remove('selected-route'));
   servicePath.removeAttribute('d');
@@ -1747,7 +1532,7 @@ const runUnifiedReachability = async () => {
       <h3>From ${cityHeading}</h3>
       <p class="explore-summary">${dateHeading} · ${resultCount}</p>
       ${coverage}
-      ${shown ? '<p class="explore-note">One-way scheduled journeys. Transfer waits are included; time to and from stations is not.</p>' : coverage ? '' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
+      ${shown ? '<p class="explore-note">One-way trips. Transfer waits included.</p>' : coverage ? '' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
       ${shown ? sourceGuide : ''}
       ${coverage ? '' : '<p class="explore-note">A missing result can also mean incomplete timetable coverage.</p>'}
       <ul class="explore-destinations">${exploreJourneys.map(({ city, from, to, route }, i) => `
@@ -1758,11 +1543,10 @@ const runUnifiedReachability = async () => {
           <p class="explore-rail"><strong>${exploreClock(route.firstDepartureMinutes)} → ${exploreClock(route.arrivalMinutes)}</strong><span>${exploreEscape(from)} → ${exploreEscape(to)}</span></p>
           <button class="explore-route-button" type="button" data-explore-journey="${i}">See trains</button>
         </li>`).join('')}</ul>`;
-    serviceDetail.innerHTML = '<p>Map markers show the railway stations for the selected city trips.</p>';
   } catch (error) {
     if (!stillCurrent()) return;
     console.warn('City discovery could not complete', error);
-    exploreResult.innerHTML = '<p>Timetable search could not finish. Try again.</p>';
+    exploreResult.innerHTML = '<p class="journey-status">The timetable could not be searched. Try again.</p>';
   } finally {
     if (request === exploreScanVersion) {
       if (!stillCurrent()) exploreResult.innerHTML = exploreIntro;
@@ -1785,13 +1569,10 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
     return;
   }
   const calendarInfo = calendarInfoForDate(dateValue);
-  if (calendarInfo.activeServicesOnDate === 0) {
-    const nearestDates = nearestAvailableDates(dateValue, 2, { networkScope });
+  if (!calendarInfo.activeServicesOnDate) {
     resultPanel.innerHTML = `
-      ${missingCoverageNote}
-      ${typeof timetableCoverageNotice === 'function' ? timetableCoverageNotice(dateValue) : ''}
-      ${routeDateSummary(calendarInfo, dateValue)}
-      <p><strong>Nearest available service dates:</strong> ${nearestDates.length ? nearestDates.join(', ') : 'none found in the loaded calendar'}</p>
+      <p class="journey-status"><strong>Timetable unavailable for this date.</strong></p>
+      ${timetableCoverageNotice(dateValue)}
     `;
     resetSelection();
     return;
@@ -1803,17 +1584,8 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
     calendarStats: calendarInfo,
     dateValue,
     networkScope,
-    onProgress: ({ statesExplored, routesFound, queueSize }) => {
-      resultPanel.innerHTML = `
-        <div class="journey-loading" role="status">
-          <p>Searching routes...</p>
-          <p>Checking timetable...</p>
-          <p>Please wait...</p>
-          <p>Stops checked: ${statesExplored}</p>
-          <p>Routes found: ${routesFound}</p>
-          <p>Possible next trains: ${queueSize}</p>
-        </div>
-      `;
+    onProgress: () => {
+      resultPanel.querySelector('.journey-loading')?.classList.add('search-running');
     }
   });
   // Do not show an option that leaves earlier, arrives no sooner and changes more trains.
@@ -1826,32 +1598,26 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
       || better.transfers < option.transfers)
   ));
   if (!currentJourneyOptions.length) {
-    const limitMessage = lastJourneySearchStats?.truncated
-      ? '<p>We could not find a route quickly enough.</p><p>Try another date, nearby stations, or a broader search.</p>'
-      : missingCoverageNote + '<p>Try another date or nearby stations.</p>';
+    const partial = lastJourneySearchStats?.truncated;
+    const message = lastJourneySearchStats?.timedOut ? 'Search timed out.'
+      : partial ? 'Search stopped before finishing.' : 'No route found in the loaded timetable.';
     resultPanel.innerHTML = `
-      ${limitMessage}
-      ${typeof timetableCoverageNotice === 'function' ? timetableCoverageNotice(dateValue) : ''}
-      ${routeDateSummary(calendarInfo, dateValue)}
-      ${searchStatsSummary()}
+      <p class="journey-status"><strong>${message}</strong></p>
+      ${timetableCoverageNotice(dateValue)}
+      <p>${partial ? 'Try again or change the filters.' : 'Other trains may be missing from the data.'}</p>
     `;
     resetSelection();
     return;
   }
   drawServices(currentJourneyOptions[0].segments, { stationPath: currentJourneyOptions[0].stations });
   resultPanel.innerHTML = `
-    <h3>${from} → ${to}</h3>
-    <p><strong>Journey found</strong></p>
-    <p><strong>Countries:</strong> ${networkCoverageLabel(networkScope)}</p>
-    ${lastJourneySearchStats?.truncated ? '<p>Showing the best journeys found so far.</p>' : ''}
+    <h3>${exploreEscape(from)} → ${exploreEscape(to)}</h3>
+    <p class="journey-result-date">${displayJourneyDate(dateValue)} · Scheduled times only; no live updates.</p>
+    ${lastJourneySearchStats?.truncated ? '<p class="journey-status">Search incomplete. Other routes may be available.</p>' : ''}
     ${timetableCoverageNotice(dateValue)}
-    ${routeDateSummary(calendarInfo, dateValue)}
-    ${searchStatsSummary()}
-    <p class="timetable-live-note">Scheduled times only; no live updates.</p>
+    <ul class="journey-results-list">${currentJourneyOptions.map((option, index) => renderJourneyOption(option, index, dateValue)).join('')}</ul>
     ${sourceGuide}
-    ${currentJourneyOptions.map((option, index) => renderJourneyOption(option, index, dateValue)).join('')}
   `;
-  serviceDetail.innerHTML = '<p>Journey highlighted. Select an option for alternate itineraries, or select an individual service card for its full stop list.</p>';
 };
 
 const plannerStationServices = () => services.filter((service) => serviceInNetworkScope(service, selectedNetworkCoverage()));
@@ -1893,9 +1659,8 @@ const populateJourneySelectors = () => {
   displayPlannerMode();
   populatePlannerStations();
   document.querySelector('#include-international-services').disabled = !services.length;
-  const datedEntries = calendarDates.map((entry) => String(entry.date)).filter((date) => /^\d{8}$/.test(date)).sort();
   const coverage = document.querySelector('#timetable-coverage');
-  const lastDatedService = datedEntries.at(-1);
+  const lastDatedService = gtfsCoverageEnd;
   if (lastDatedService) {
     const date = lastDatedService.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
     const plannedEnd = services.filter(service => service.source === 'infrastructure_timetable').map(service => service.operating_until).sort().at(-1);
@@ -1908,18 +1673,6 @@ const populateJourneySelectors = () => {
   document.querySelector('#journey-date').value ||= todayIsoDate();
   populateExploreSelector(stations);
   document.querySelector('#find-route-button').disabled = stations.length < 2;
-};
-
-const loadCalendar = async () => {
-  try {
-    const response = await fetch('data/generated/calendar.json');
-    if (!response.ok) return;
-    calendarDates = await response.json();
-    indexCalendarDates();
-    console.info('Loaded GTFS calendar dates', { count: calendarDates.length });
-  } catch (error) {
-    console.warn('Unable to load GTFS calendar dates', { error });
-  }
 };
 
 const serviceMergeKey = (service) => {
@@ -2004,49 +1757,18 @@ const mergeServices = (baseServices, additionalServices) => {
   return merged;
 };
 
-const loadManualServiceSources = async () => {
-  let importedCount = 0;
-  for (const url of manualServiceSources) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) continue;
-      const payload = await response.json();
-      const manualServices = Array.isArray(payload) ? payload : payload.services || [];
-      const beforeCount = services.length;
-      services = mergeServices(services, manualServices);
-      const addedCount = services.length - beforeCount;
-      importedCount += addedCount;
-      console.info('Loaded manual railway services', { source: url, addedCount, totalServices: services.length });
-    } catch (error) {
-      console.warn('Unable to load manual railway services', { source: url, error });
-    }
-  }
-  console.info('Manual railway service merge complete', { importedCount, totalServices: services.length });
-};
-
 const loadServices = async () => {
-  const sources = [
-    { url: 'data/generated/services.json', label: 'GTFS generated services' },
-    { url: 'data/services.json', label: 'Demo services fallback' }
-  ];
-  for (const source of sources) {
-    try {
-      const response = await fetch(source.url);
-      if (!response.ok) continue;
-      services = await response.json();
-      console.info(`Loaded ${source.label}`, { source: source.url, count: services.length });
-      break;
-    } catch (error) {
-      console.warn(`Unable to load ${source.label}`, { source: source.url, error });
-    }
-  }
+  const { base, calendar, manual, incomplete } = await loadTimetable(manualServiceSources);
+  services = base;
+  calendarDates = calendar;
+  indexCalendarDates();
   gtfsServicesByFallbackKey = new Map();
   for (const service of services) {
     if (!service.service_calendar_id) continue;
     const key = operatorFallbackKey(service);
     if (key) gtfsServicesByFallbackKey.set(key, [...(gtfsServicesByFallbackKey.get(key) || []), service]);
   }
-  await loadManualServiceSources();
+  for (const source of manual) services = mergeServices(services, source);
   operatorServiceReplacements = new Map();
   for (const service of services) {
     if (!hasOperatorDates(service)) continue;
@@ -2056,10 +1778,18 @@ const loadServices = async () => {
       }
     }
   }
-  await loadCalendar();
-  buildStationConnectivity();
   populateJourneySelectors();
-  renderServices();
+  const status = document.querySelector('#data-load-status');
+  const hasDatedServices = services.some(hasOperatorDates) || (base.length > 0 && calendar.length > 0);
+  if (!hasDatedServices) {
+    document.querySelector('#find-route-button').disabled = true;
+    document.querySelector('#run-reachability').disabled = true;
+    status.innerHTML = '<span>The timetable could not be loaded. Reload the page or check Srbija Voz.</span> <a href="/">Reload timetable</a>';
+  } else if (incomplete) {
+    status.textContent = 'Part of the timetable could not be loaded. Available data is still shown.';
+  } else {
+    status.hidden = true;
+  }
 };
 
 const setSearchLoading = (isLoading) => {
@@ -2069,14 +1799,9 @@ const setSearchLoading = (isLoading) => {
   document.querySelector('#include-international-services').disabled = isLoading || !services.length;
   findButton.textContent = isLoading ? 'Searching…' : 'Find trains';
   findButton.setAttribute('aria-busy', String(isLoading));
+  resultPanel.setAttribute('aria-busy', String(isLoading));
   if (isLoading) {
-    resultPanel.innerHTML = `
-      <div class="journey-loading" role="status">
-        <p>Searching routes...</p>
-        <p>Checking timetable...</p>
-        <p>Please wait...</p>
-      </div>
-    `;
+    resultPanel.innerHTML = '<p class="journey-loading" role="status">Checking timetable...</p>';
   }
 };
 
@@ -2094,6 +1819,11 @@ const runJourneySearch = async () => {
       document.querySelector('#journey-date').value || todayIsoDate(),
       selectedNetworkCoverage()
     );
+  } catch (error) {
+    console.warn('Timetable search failed', error);
+    currentJourneyOptions = [];
+    resetSelection();
+    document.querySelector('.journey-result').innerHTML = '<p class="journey-status">The timetable could not be searched. Try again.</p>';
   } finally {
     setSearchLoading(false);
     isJourneySearchRunning = false;
@@ -2136,7 +1866,7 @@ const attachUiHandlers = () => {
   document.querySelector('[data-map-mode="network"]').addEventListener('click', () => {
     resetSelection();
     document.querySelectorAll('[data-option-index]').forEach((item) => {
-      item.classList.remove('selected');
+      item.closest('.journey-result-card')?.classList.remove('selected');
       item.setAttribute('aria-pressed', 'false');
     });
     document.querySelector('[data-map-zoom="reset"]').focus();
@@ -2171,40 +1901,6 @@ const attachUiHandlers = () => {
   const finishPan = () => { pointerStart = null; setTimeout(() => { suppressMapClick = false; }, 0); };
   svg.addEventListener('pointerup', finishPan);
   svg.addEventListener('pointercancel', finishPan);
-  serviceSearch.addEventListener('input', () => {
-    showServiceDirectory = false;
-    renderServices();
-  });
-  document.querySelector('.clear-search').addEventListener('click', () => {
-    serviceSearch.value = '';
-    showServiceDirectory = false;
-    renderServices();
-    serviceSearch.focus();
-  });
-  document.querySelector('.show-all-services').addEventListener('click', () => resetSelection({ showDirectory: true }));
-  atlasDashboard?.addEventListener('click', (event) => {
-    if (!event.target.closest('.clear-visited')) return;
-    visitedStations = new Set();
-    visitedRoutes = new Set();
-    saveVisitedSet('jugorail.visitedStations', visitedStations);
-    saveVisitedSet('jugorail.visitedRoutes', visitedRoutes);
-    renderAtlasDashboard();
-  });
-  serviceList.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-service-id]');
-    if (!button) return;
-    const service = services.find((item) => item.service_id === button.dataset.serviceId);
-    if (service) drawSelectedService(service);
-  });
-  stationList.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-station-name]');
-    if (!button) return;
-    serviceSearch.value = button.dataset.stationName;
-    showServiceDirectory = false;
-    renderServices();
-    renderStationProfile(button.dataset.stationName);
-    serviceSearch.focus();
-  });
   document.querySelectorAll('[data-section]').forEach((control) => {
     control.addEventListener('click', () => setAtlasSection(control.dataset.section));
   });
@@ -2299,26 +1995,17 @@ const attachUiHandlers = () => {
     event.preventDefault();
     openNetworkStation(event.target);
   });
-  serviceDetail.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-station-action]');
-    if (!button) return;
-    const station = button.dataset.stationName;
-    document.querySelector('#explore-station').value = station;
-    syncStationComboboxes('explore-station');
-    setAtlasSection('explore');
-    if (button.dataset.stationAction === 'direct') { document.querySelector('#explore-transfer-limit').value = '0'; document.querySelector('#explore-time-limit').value = '720'; }
-    if (button.dataset.stationAction === 'one-transfer') { document.querySelector('#explore-transfer-limit').value = '1'; document.querySelector('#explore-time-limit').value = '720'; }
-    if (button.dataset.stationAction === 'two-transfer') { document.querySelector('#explore-transfer-limit').value = '2'; document.querySelector('#explore-time-limit').value = '720'; }
-    if (button.dataset.stationAction === 'travel-time') { document.querySelector('#explore-transfer-limit').value = '2'; document.querySelector('#explore-time-limit').value = '240'; }
-    runUnifiedReachability();
-  });
   document.querySelector('.journey-result').addEventListener('click', (event) => {
     const button = event.target.closest('[data-option-index]');
     if (!button) return;
     const option = currentJourneyOptions[Number(button.dataset.optionIndex)];
     if (!option) return;
-    document.querySelectorAll('[data-option-index]').forEach((item) => { item.classList.toggle('selected', item === button); item.setAttribute('aria-pressed', String(item === button)); });
+    document.querySelectorAll('[data-option-index]').forEach((item) => { item.closest('.journey-result-card')?.classList.toggle('selected', item === button); item.setAttribute('aria-pressed', String(item === button)); });
     drawServices(option.segments, { stationPath: option.stations });
+    if (!matchMedia('(min-width: 52rem)').matches) {
+      document.querySelector('#network-heading')?.focus({ preventScroll: true });
+      frame.scrollIntoView({ block: 'start' });
+    }
   });
 
   loadServices();

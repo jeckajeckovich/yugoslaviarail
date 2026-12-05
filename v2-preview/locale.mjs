@@ -11,14 +11,48 @@ try {
 
 const literal = new Map(Object.entries({
   'Language': 'Jezik',
+  'Intermediate stops': 'Usputne stanice',
+  'Past date. This timetable is for reference, not current travel.': 'Izabrani datum je prošao. Red vožnje je arhivski.',
+  'seasonal Sarajevo ↔ Ploče (Croatia), when a dated timetable is available.': 'sezonski voz Sarajevo ↔ Ploče (Hrvatska), kada je dostupan red vožnje za izabrani datum.',
+
+  'Part of the timetable could not be loaded. Available data is still shown.': 'Deo reda vožnje nije učitan. Prikazani su dostupni podaci.',
+  'The timetable could not be loaded. Reload the page or check Srbija Voz.': 'Red vožnje nije učitan. Učitajte stranicu ponovo ili proverite polaske kod prevoznika Srbija Voz.',
+  'Reload timetable': 'Učitaj ponovo',
+  'Stations and dates require JavaScript.': 'Za izbor stanice i datuma potreban je JavaScript.',
+  'Show on map': 'Prikaži na mapi',
+  'Stops and sources': 'Stajališta i izvori',
+  'Timetable source': 'Izvor reda vožnje',
+  'Source link not recorded.': 'Veza do izvora nije navedena.',
+  'Open source': 'Otvori izvor',
+  'Listed dates': 'Datumi važenja',
+  'Validity dates not recorded.': 'Datumi važenja nisu navedeni.',
+  'Checked on': 'Datum provere',
+  'Check date not recorded.': 'Datum provere nije naveden.',
+  'Search timed out.': 'Isteklo je vreme za pretragu.',
+  'Search stopped before finishing.': 'Pretraga je prekinuta.',
+  'Timetable unavailable for this date.': 'Red vožnje za ovaj datum nije dostupan.',
+  'No route found in the loaded timetable.': 'U dostupnom redu vožnje nema rezultata za ovu relaciju.',
+  'Other trains may be missing from the data.': 'Moguće je da podaci ne obuhvataju sve vozove.',
+  'The timetable could not be searched. Try again.': 'Pretraga reda vožnje nije uspela. Pokušajte ponovo.',
+  'Search incomplete. Other routes may be available.': 'Pretraga nije završena. Moguće su i druge veze.',
+  'One-way trips. Transfer waits included.': 'Putovanja u jednom smeru, sa uračunatim čekanjem na presedanje.',
+  'Try again or change the filters.': 'Pokušajte ponovo ili promenite uslove pretrage.',
+  'Train planner': 'Planer putovanja vozom',
+  'Explore by train': 'Odredišta',
+  'Rail map': 'Mapa železnice',
+  'Loading timetable…': 'Učitavanje reda vožnje…',
+  'Selected cross-border trains': 'Odabrani međunarodni vozovi',
+  'Skip to planner': 'Pređi na planer',
+  'Timetable coverage': 'Dostupni redovi vožnje',
+  'No live delay or cancellation data.': 'Nema podataka uživo o kašnjenjima i otkazivanjima.',
   'Serbia · passenger rail': 'Srbija · putnički vozovi',
-  'Plan train journeys in Serbia.': 'Isplanirajte putovanje vozom kroz Srbiju.',
-  'JugoRail tools': 'JugoRail alati',
+  'Plan train journeys in Serbia.': 'Planer putovanja vozom po Srbiji.',
+  'JugoRail tools': 'Navigacija',
   'Plan a trip': 'Planiraj putovanje',
-  'Reachable from…': 'Kuda vozom iz…',
+  'Reachable from…': 'Odredišta',
   'Network': 'Mreža',
   'Rail at a glance': 'Pregled železničke mreže',
-  'Map zoom controls': 'Kontrole zumiranja mape',
+  'Map zoom controls': 'Uvećanje mape',
   'Zoom out': 'Umanji',
   'Zoom in': 'Uvećaj',
   'Reset': 'Vrati prikaz',
@@ -29,8 +63,8 @@ const literal = new Map(Object.entries({
   'North is up. Lines connect stations schematically; search by date to see what runs.': 'Sever je gore. Linije šematski povezuju stanice. Za polaske izaberite datum.',
   'Show network': 'Prikaži mrežu',
   'Close station details': 'Zatvori podatke o stanici',
-  'From here': 'Odavde',
-  'To here': 'Dovde',
+  'From here': 'Od ove stanice',
+  'To here': 'Do ove stanice',
   'Rail tools': 'Alati za putovanje vozom',
   'Railway atlas': 'Železnički atlas',
   'Atlas': 'Atlas',
@@ -120,27 +154,27 @@ const literal = new Map(Object.entries({
   'number not listed': 'broj nije naveden',
   'Short connection. Check with the operator before travel.': 'Kratko vreme za presedanje. Proverite vezu kod prevoznika pre putovanja.',
   'arrivals': 'dolasci',
-  'Operator timetable checked': 'Provereno kod prevoznika',
+  'Operator timetable checked': 'Prema redu vožnje prevoznika',
   'Partly checked': 'Delimično provereno',
-  'Planned · not operator-confirmed': 'Planirano · prevoznik nije potvrdio',
-  'Saved data · not checked': 'Učitani podaci · nisu provereni',
+  'Planned · not operator-confirmed': 'Planirano · bez potvrde prevoznika',
+  'Saved data · not checked': 'Uvezeni red vožnje · nije proveren',
   'Not verified': 'Nije provereno',
   'How to read these labels': 'Kako čitati ove oznake',
   'Compared with a published operator schedule for the relevant date.': 'Upoređeno sa objavljenim redom vožnje prevoznika za taj datum.',
-  'At least one train comes from the': 'Najmanje jedan voz je preuzet iz dokumenta',
+  'At least one train comes from the': 'Najmanje je jedan polazak iz izvora:',
   'railway infrastructure timetable': 'red vožnje upravljača železničke infrastrukture',
-  '. Check the times and operating days with Srbija Voz before travelling.': '. Proverite vreme i dane saobraćanja kod Srbija Voza pre putovanja.',
+  '. Check the times and operating days with Srbija Voz before travelling.': '. Pre putovanja proverite polaske kod prevoznika Srbija Voz.',
   'Some legs were checked; use the label next to each train.': 'Neke deonice su proverene. Pogledajte oznaku za svaki voz.',
   'From the imported timetable, not rechecked against the operator.': 'Podaci iz učitanog reda vožnje nisu ponovo provereni kod prevoznika.',
   'The source or operating dates have not been verified for this trip.': 'Izvor ili dani saobraćanja za ovo putovanje nisu provereni.',
   'Timetable files are not automatically published. No live delay or cancellation data. Check with the operator before you travel.': 'Datoteke reda vožnje ne objavljuju se automatski. Nema podataka o kašnjenjima i otkazivanjima uživo. Pre polaska proverite informacije kod prevoznika.',
-  'No matching timetable data for this route and date. That does not mean trains are cancelled.': 'Nema odgovarajućih podataka za ovu relaciju i datum. To ne znači da su vozovi otkazani.',
+  'No matching timetable data for this route and date. That does not mean trains are cancelled.': 'Nema podataka o polascima za ovu relaciju i datum. To ne znači da su vozovi otkazani.',
   'Selected Serbian routes only. The new times come from the railway infrastructure timetable and are not yet confirmed by': 'Samo odabrani pravci u Srbiji. Nova vremena iz reda vožnje upravljača infrastrukture još nije potvrdio',
   'The main timetable could not be loaded. Check with the operator.': 'Osnovni red vožnje nije učitan. Proverite polaske kod prevoznika.',
   'The main timetable only runs through': 'Osnovni red vožnje važi samo do',
-  '. Some operator schedules are separate. Missing results do not mean trains are cancelled.': '. Neki prevoznici imaju poseban red vožnje. Ako nema rezultata, to ne znači da su vozovi otkazani.',
+  '. Some operator schedules are separate. Missing results do not mean trains are cancelled.': ' Neki prevoznici imaju poseban red vožnje. Ako nema rezultata, to ne znači da su vozovi otkazani.',
   'Novi Beograd is closed to passengers from 9 September through 31 December 2026. Select an available station such as Beograd centar or check Tošin bunar with the operator.': 'Stanica Novi Beograd je zatvorena za putnike od 9. septembra do 31. decembra 2026. Izaberite dostupnu stanicu, na primer Beograd centar, ili proverite polaske sa stajališta Tošin bunar kod prevoznika.',
-  'Srbija Voz notice': 'Obaveštenje Srbija Voza',
+  'Srbija Voz notice': 'Obaveštenje prevoznika Srbija Voz',
   'Searching…': 'Pretraga…',
   'Searching routes...': 'Pretraga veza…',
   'Checking timetable...': 'Provera reda vožnje…',
@@ -219,6 +253,7 @@ const countForm = (n, one, few, many) => {
 };
 const transfers = (n) => countForm(n, 'presedanje', 'presedanja', 'presedanja');
 const days = (n) => countForm(n, 'dan', 'dana', 'dana');
+const formatIsoDates = (text) => text.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (_, date) => displayDate(date));
 const hours = (n) => countForm(n, 'sat', 'sata', 'sati');
 const displayDate = (value) => {
   const [year, month, day] = value.split('-');
@@ -238,9 +273,9 @@ function translatedPhrase(text) {
   if ((m = /^Start: (.+)$/.exec(text))) return 'Polazak: ' + m[1];
   if ((m = /^(Base|Main) timetable through (.+?)\. (.+)$/.exec(text))) {
     const extra = /^Selected Serbian routes have provisional times through (\d{4}-\d{2}-\d{2})\.$/.exec(m[3]);
-    const suffix = extra ? 'Odabrani pravci u Srbiji imaju privremeni red vožnje do ' + displayDate(extra[1])
+    const suffix = extra ? 'Za pojedine pravce u Srbiji postoje nepotvrđeni polasci do ' + displayDate(extra[1])
       : m[3] === 'Some routes use separate dates.' ? 'Neki pravci imaju drugačije datume važenja.' : m[3];
-    return 'Osnovni red vožnje važi do ' + weekdayDate(m[2]).replace(/\.?$/, '. ') + suffix;
+    return 'Osnovni red vožnje važi do ' + formatIsoDates(m[2].replace(/^\w+, /, '')).replace(/\.?$/, '. ') + suffix;
   }
   if ((m = /^(.+?) · (cross-border trains included|domestic trains only)$/.exec(text))) {
     return countryList(m[1]) + ' · ' + (m[2].startsWith('cross-') ? 'uključeni međunarodni vozovi' : 'samo domaći vozovi');
@@ -250,14 +285,30 @@ function translatedPhrase(text) {
     return 'Presedanje: ' + m[1] + ' · ' + wait;
   }
   if ((m = /^Train (.+)$/.exec(text))) return 'Voz ' + (literal.get(m[1]) || m[1]);
+  if ((m = /^(?:(\d{2}:\d{2}|time unknown) )?arrival →(?: (\d{2}:\d{2}|time unknown))?$/.exec(text))) {
+    return [m[1] && translatedPhrase(m[1]), 'dolazak →', m[2] && translatedPhrase(m[2])].filter(Boolean).join(' ');
+  }
+  if ((m = /^(?:(\d{2}:\d{2}|time unknown) )?departure · Train (.+)$/.exec(text))) {
+    return (m[1] ? translatedPhrase(m[1]) + ' ' : '') + 'polazak · voz ' + (literal.get(m[2]) || m[2]);
+  }
+  if ((m = /^(.+?) · (\d+h\s*\d+m) · (Direct|\d+ transfers?)$/.exec(text))) {
+    return m[1] + ' · ' + duration(m[2]) + ' · ' + translatedPhrase(m[3]);
+  }
   if ((m = /^(arrival →|departure · Train)\s*(.*)$/.exec(text))) return (m[1].startsWith('arrival') ? 'dolazak →' : 'polazak · Voz') + (m[2] ? ' ' + (literal.get(m[2]) || m[2]) : '');
   if ((m = /^\+(\d+) days?$/.exec(text))) return '+' + days(m[1]);
   if ((m = /^(\d+) transfers?$/.exec(text))) return transfers(m[1]);
   if ((m = /^(\d+h\s*\d+m) · (Direct|\d+ transfers?)$/.exec(text))) return duration(m[1]) + ' · ' + translatedPhrase(m[2]);
   if ((m = /^(.+?) · (\d+) places? found within (.+)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + countForm(m[2], 'odredište', 'odredišta', 'odredišta') + ' u okviru ' + duration(m[3]);
+  if ((m = /^(.+?) · (Scheduled times only; no live updates\.)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + translatedPhrase(m[2]);
   if ((m = /^(.+?) · (No available timetable results|No places in this shortlist matched)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + translatedPhrase(m[2]);
   if ((m = /^(Stops checked|Routes found|Possible next trains): (\d+)$/.exec(text))) return literal.get(m[1]+':') + ' ' + m[2];
   if (/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d{4}-\d{2}-\d{2}$/.test(text)) return weekdayDate(text);
+  // Dates are presentation only. This path is never used for form values.
+  if (/^\d{4}-\d{2}-\d{2}(?:(?:, | [–—-] |[–—])\d{4}-\d{2}-\d{2})*$/.test(text)) return formatIsoDates(text);
+  // Timeline snippets are split by an inline day-offset badge when overnight.
+  if ((m = /^(\d{2}:\d{2}|time unknown) arrival → (\d{2}:\d{2}|time unknown) departure · Train (.+)$/.exec(text))) {
+    return translatedPhrase(m[1]) + ' dolazak → ' + translatedPhrase(m[2]) + ' polazak · voz ' + (literal.get(m[3]) || m[3]);
+  }
   if (/^\d+h\s*\d+m$/.test(text)) return duration(text);
   if (/^\d{2}:\d{2}(?: \+\d+d)? → \d{2}:\d{2}(?: \+\d+d)?$/.test(text)) return text.replace(/\+(\d+)d/g, (_, n) => '+' + days(n));
   return text;
@@ -323,7 +374,7 @@ export function setLanguage(language) {
 }
 
 function installLocale() {
-  const hero = document.querySelector('.hero-copy');
+  const hero = document.querySelector('[data-language-mount], .hero-copy');
   if (!hero || document.querySelector('#language-toggle')) return;
   const group = document.createElement('div');
   group.id = 'language-toggle';
