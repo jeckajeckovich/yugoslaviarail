@@ -1,3 +1,4 @@
+import { includedInRailScope } from './rail-scope.mjs?v=scope1';
 import { makeRouteLink, parseRouteLink } from './route-link.mjs?v=day1';
 import { buildSameDayRides, sameDayFrom } from './same-day-return.mjs?v=day1';
 import { loadTimetable } from './timetable-loader.mjs?v=prod1';
@@ -58,10 +59,6 @@ let lastJourneySearchStats = null;
 let isJourneySearchRunning = false;
 
 const manualServiceSources = [
-  'data/manual/bosnia-fbih-manual-services.json',
-  'data/manual/bosnia-fbih-visoko-sarajevo-corridor-summer-2026.json',
-  'data/manual/bosnia-fbih-sarajevo-capljina-corridor-summer-2026.json',
-  'data/manual/bosnia-fbih-sarajevo-pazaric-corridor-summer-2026.json',
   'data/manual/operator-international-2026-12.json?v=beta3',
   'data/manual/serbia-infrastructure-2027.json?v=feb1'
 ];
@@ -618,8 +615,7 @@ const normalizeNetworkScope = (networkScope = defaultNetworkCoverage()) => {
 const serviceInNetworkScope = (service, networkScope = defaultNetworkCoverage()) => {
   const scope = normalizeNetworkScope(networkScope);
   const countries = serviceCountries(service);
-  if (!scope.includeInternational && countries.size > 1) return false;
-  return [...countries].every((country) => scope.countries.has(country));
+  return includedInRailScope(service, countries, scope);
 };
 const stationServices = (station) => services.filter((service) => stopNames(service).includes(station));
 

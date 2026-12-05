@@ -1,0 +1,17 @@
+.guide-brand { color: var(--ink); font-size: 1.5rem; font-weight: 720; letter-spacing: -.045em; text-decoration: none; margin-block: .65rem; }
+.train-guide { max-width: 58rem; margin-inline: auto; }
+.train-guide h1 { font-size: clamp(1.65rem, 4vw, 2.35rem); }
+.guide-intro { max-width: 64ch; margin-block: .6rem 1.3rem; color: var(--muted); }
+.train-profile { display: grid; gap: .85rem; border-top: 1px solid var(--border); padding-block: 1.05rem 1.25rem; }
+.train-profile figure { margin: 0; min-width: 0; }
+.train-profile img { display: block; width: 100%; height: auto; }
+.train-profile figcaption, .train-source { color: var(--muted); font-size: .8rem; margin-block: .35rem; }
+.train-profile h2 { font-size: 1.3rem; }
+.train-profile dl { margin-block: .75rem; }
+.train-profile dt { font-size: .79rem; color: var(--muted); }
+.train-profile dd { margin-inline-start: 0; font-weight: 620; }
+@media (min-width: 36rem) {
+  .train-profile { grid-template-columns: minmax(14rem, 42%) minmax(0, 1fr); gap: 1.35rem; }
+  .train-profile figure { grid-column: 1; grid-row: 1; }
+  .train-profile > div { grid-column: 2; grid-row: 1; }
+}

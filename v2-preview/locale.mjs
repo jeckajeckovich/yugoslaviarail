@@ -2,7 +2,7 @@
 // only displayed text; the planner continues to render its English source copy.
 const preference = 'jugorail.language';
 const languages = new Set(['en', 'sr-Latn']);
-const attributes = ['aria-label', 'aria-description', 'placeholder', 'title', 'label'];
+const attributes = ['aria-label', 'aria-description', 'placeholder', 'title', 'label', 'alt'];
 let activeLanguage = 'en';
 try {
   const saved = globalThis.localStorage?.getItem(preference);
@@ -11,6 +11,32 @@ try {
 
 const literal = new Map(Object.entries({
   'Language': 'Jezik',
+  "Train guide": "Vrste vozova",
+  "Train guide | JugoRail": "Vrste vozova | JugoRail",
+  "What you can expect on selected services. Trainsets and coaches can change; a photo is not a guarantee for a particular departure.": "Šta možete očekivati na pojedinim linijama. Garniture i vagoni mogu da se promene; fotografija nije garancija za određeni polazak.",
+  "Operator information": "Informacije prevoznika",
+  "Where you may find it": "Gde saobraća",
+  "Photo": "Fotografija",
+  "Resized for this guide.": "Fotografija je umanjena za ovaj vodič.",
+  "Skip to train guide": "Pređi na vodič kroz vrste vozova",
+  "Double-deck Soko Stadler KISS at a platform": "Dvospratni Soko Stadler KISS na peronu",
+  "Pictured: the double-deck Stadler KISS.": "Na fotografiji: dvospratni Stadler KISS.",
+  "Soko is the name of the fast service, not a single train model. It uses double-deck Stadler KISS and single-deck CRRC Tiger sets. Check the specific departure for stops and reservations.": "Soko je naziv brze linije, a ne samo jednog modela voza. Saobraćaju dvospratni Stadler KISS i jednospratni CRRC Tiger. Proverite stanice i rezervaciju za konkretan polazak.",
+  "Beograd Centar ↔ Subotica (Soko departures).": "Beograd Centar ↔ Subotica (polasci voza Soko).",
+  "Valjevo service notes": "Napomene za liniju do Valjeva",
+  "Srbija Voz Stadler FLIRT at Tošin bunar": "Srbija Voz Stadler FLIRT na stajalištu Tošin bunar",
+  "Pictured: a Stadler FLIRT (413/417).": "Na fotografiji: Stadler FLIRT (413/417).",
+  "Regional services use different trains. The pictured electric FLIRT is one example, not what you will find on every Regio departure.": "Na regionalnim linijama saobraćaju različite garniture. Električni FLIRT sa fotografije je samo jedan primer; ne saobraća na svakom Regio polasku.",
+  "Selected Zemun ↔ Valjevo (Regio Express) and Niš ↔ Leskovac departures.": "Pojedini polasci Zemun ↔ Valjevo (Regio Express) i Niš ↔ Leskovac.",
+  "Carriages of the Bar to Belgrade night train at Topčider in 2019": "Vagoni noćnog voza Bar–Beograd na stanici Topčider 2019. godine",
+  "Archive photo, 2019. The train no longer departs from Topčider.": "Arhivska fotografija iz 2019. Voz više ne polazi sa stanice Topčider.",
+  "The overnight train runs via Podgorica. Seats, couchettes and sleeping-car berths are different booking options. Check availability for your date.": "Noćni voz saobraća preko Podgorice. Sedište, ležaj u kušetu i postelja u spavaćim kolima različite su opcije pri kupovini. Proverite šta je dostupno za vaš datum.",
+  'Subotica ↔ Szeged.': 'Subotica ↔ Segedin.',
+  'Belgrade ↔ Bar on dates with published data.': 'Beograd ↔ Bar za datume sa objavljenim redom vožnje.',
+  'Belgrade ↔ Zvornik Novi (Karakaj) announced for 13 Dec 2026. Not yet searchable.': 'Linija Beograd ↔ Zvornik Novi (Karakaj) najavljena je za 13. 12. 2026. Još nije dostupna u pretrazi.',
+  'Official announcement': 'Zvanična najava',
+  'ŽPCG timetable': 'Red vožnje ŽPCG',
+
   'Copy route link': 'Kopiraj link za putovanje',
   'Route link': 'Link za putovanje',
   'Link copied.': 'Link je kopiran.',
@@ -385,6 +411,7 @@ export function setLanguage(language) {
   try { globalThis.localStorage?.setItem(preference, language); } catch { /* Optional. */ }
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;
+    if (document.querySelector('#guide-heading')) document.title = t('Train guide | JugoRail', language);
     for (const button of languageButtons || []) button.setAttribute('aria-pressed', String(button.lang === language));
     if (document.body) translateTree(document.body);
   }
