@@ -1,4 +1,4 @@
-import { includedInRailScope } from './rail-scope.mjs?v=scope1';
+import { defaultNetworkCoverage, includedInRailScope } from './rail-scope.mjs?v=focus1';
 import { makeRouteLink, parseRouteLink } from './route-link.mjs?v=day1';
 import { buildSameDayRides, sameDayFrom } from './same-day-return.mjs?v=day1';
 import { loadTimetable } from './timetable-loader.mjs?v=prod1';
@@ -594,17 +594,11 @@ const stationCountries = new Map([
 const stationCountry = (station) => stationCountries.get(station) || 'Serbia';
 
 const serviceCountries = (service) => new Set(service.countries?.length ? service.countries : stopNames(service).map(stationCountry));
-const defaultNetworkCoverage = () => ({
-  countries: new Set(['Serbia', 'Bosnia and Herzegovina', 'Croatia', 'Hungary', 'Montenegro']),
-  includeInternational: true
-});
 const selectedNetworkCoverage = () => {
   if (!document.querySelector('#include-international-services').checked) {
     return { countries: new Set(['Serbia']), includeInternational: false };
   }
-  const scope = defaultNetworkCoverage();
-  scope.countries.add('Slovenia');
-  return scope;
+  return defaultNetworkCoverage();
 };
 const normalizeNetworkScope = (networkScope = defaultNetworkCoverage()) => {
   if (typeof networkScope !== 'string') return networkScope;
