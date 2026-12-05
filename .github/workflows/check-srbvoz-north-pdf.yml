@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
+      ROLLOVER: "2026-12-13"
       SOURCE: https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf
     steps:
       - uses: actions/checkout@v4
@@ -42,25 +43,27 @@ jobs:
           path: ${{ runner.temp }}/srbvoz-north-state.json
           key: srbvoz-north-pdf-v1-${{ steps.source.outputs.hash }}
           restore-keys: srbvoz-north-pdf-v1-
-      - name: Report unchanged PDF
-        if: steps.unchanged.outputs.cache-hit == 'true'
-        run: echo 'Same operator PDF as last check. No import or timetable change.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Extract changed timetable for review
+      - name: Check 31-day coverage and compare train columns
         id: parse
-        if: steps.unchanged.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
+          # Evaluate expiry even when source bytes have not changed.
+          today=$(TZ=Europe/Belgrade date +%F)
+          start="$ROLLOVER"
+          if [[ "$today" > "$start" ]]; then start="$today"; fi
           if ! command -v pdftotext >/dev/null; then
             sudo apt-get -qq update && sudo apt-get -qq install poppler-utils
           fi
           set +e
           python3 -B tools/srbvoz_north_pdf.py "$RUNNER_TEMP/srbvoz-north.pdf" \
-            --state "$RUNNER_TEMP/srbvoz-north-state.json" > "$RUNNER_TEMP/srbvoz-north-report.json" 2>&1
+            --review-from "$start" --state "$RUNNER_TEMP/srbvoz-north-state.json" > "$RUNNER_TEMP/srbvoz-north-report.json" 2>&1
           code=$?
           set -e
           {
             echo '### Belgrade–Novi Sad–Subotica: PDF timetable review'
-            echo 'New or first-seen PDF. Validate calendar footnotes before considering any import.'
+            echo 'A passing candidate is ready for manual review, not publication.'
+            echo 'Coverage counts are train columns, not daily departures.'
+            echo "Source: $SOURCE"
             echo
             echo '~~~'
             cat "$RUNNER_TEMP/srbvoz-north-report.json"
@@ -69,9 +72,9 @@ jobs:
             echo 'No timetable data was published or replaced.'
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$code" == 0 ]]; then
-            echo 'save=true' >> "$GITHUB_OUTPUT"
+            if [[ '${{ steps.unchanged.outputs.cache-hit }}' != 'true' ]]; then echo 'save=true' >> "$GITHUB_OUTPUT"; fi
           elif [[ "$code" == 2 ]]; then
-            echo '::notice::PDF layout or dates need manual review; saved timetable was not changed.'
+            echo '::notice::New timetable did not pass preflight; saved data was not changed.'
           else
             exit "$code"
           fi

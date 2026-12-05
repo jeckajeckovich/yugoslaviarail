@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract a review-only candidate from the published Srbija Voz north-corridor PDF."""
 import argparse
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -163,6 +163,53 @@ def parse_layout(txt):
             "review_required": True}
 
 
+NORTH_ENDPOINTS = ("Beograd centar", "Subotica")
+NOVI_SAD_STOPS = {"Novi Sad TPS", "Petrovaradin"}
+
+
+def preflight(candidate, start, days=31, minimum_trains=10):
+    """Gate for review, not proof that any train runs on an individual date."""
+    end = start + timedelta(days=days - 1)
+    reasons = list(candidate["issues"])
+    if not candidate["validity"]:
+        reasons.append("The document has no unambiguous printed validity range.")
+    else:
+        first, last = map(date.fromisoformat, candidate["validity"])
+        if not first <= start or last < end:
+            reasons.append("Printed validity does not cover the entire review window.")
+    counts = {}
+    for direction, stops in (("north", NORTH_ENDPOINTS), ("south", NORTH_ENDPOINTS[::-1])):
+        through = []
+        for record in candidate["records"].values():
+            if record["direction"] != direction:
+                continue
+            names = [s["station"] for s in record["stops"]]
+            if all(stop in names for stop in stops) and names.index(stops[0]) < names.index(stops[1]):
+                through.append(names[names.index(stops[0]) + 1 : names.index(stops[1])])
+        counts[direction] = {
+            "through_columns": len(through),
+            "via_novi_sad_tps": sum("Novi Sad TPS" in intermediate for intermediate in through),
+            "via_petrovaradin": sum("Petrovaradin" in intermediate for intermediate in through)
+        }
+        if len(through) < minimum_trains:
+            reasons.append(f"{direction}: fewer than {minimum_trains} through train columns.")
+        if sum(bool(NOVI_SAD_STOPS.intersection(intermediate)) for intermediate in through) < minimum_trains:
+            reasons.append(f"{direction}: fewer than {minimum_trains} through columns with a timed Novi Sad area stop.")
+    return {
+        "status": "blocked" if reasons else "ready_for_manual_review",
+        "window": [start.isoformat(), end.isoformat()],
+        "counts": counts,
+        "blocking_reasons": sorted(set(reasons)),
+        "manual_checks": [
+            "Read the PDF footnotes for weekdays, weekends, holidays and seasonal exceptions.",
+            "Verify passenger boarding and alighting by station; Petrovaradin and Novi Sad TPS are separate.",
+            "Spot-check at least one weekday and one weekend in each direction against the operator.",
+            "Confirm redistribution permission before publishing any extracted timetable."
+        ],
+        "may_publish_automatically": False
+    }
+
+
 def compare(candidate, previous):
     # Cache only fingerprints: no timetable PDF, times or stop rows.
     rows = candidate["records"]
@@ -186,6 +233,7 @@ def main():
     p.add_argument("pdf", type=Path)
     p.add_argument("--state", type=Path, help="Local file of comparison fingerprints; overwritten only if layout checks pass")
     p.add_argument("--candidate", type=Path, help="Optional local structured rows for review; not published by CI")
+    p.add_argument("--review-from", type=date.fromisoformat, help="Require the 31-day window starting on this date")
     args = p.parse_args()
     if args.pdf.stat().st_size > ALLOWED:
         p.error("PDF exceeds size limit")
@@ -196,8 +244,10 @@ def main():
     candidate = parse_layout(proc.stdout)
     previous = json.loads(args.state.read_text()) if args.state and args.state.is_file() else None
     report, state = compare(candidate, previous)
+    if args.review_from:
+        report["preflight"] = preflight(candidate, args.review_from)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if candidate["issues"]:
+    if candidate["issues"] or (args.review_from and report["preflight"]["status"] == "blocked"):
         return 2
     if args.state:
         args.state.parent.mkdir(parents=True, exist_ok=True)
