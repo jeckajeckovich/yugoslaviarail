@@ -24,6 +24,37 @@ RANGE = re.compile(DATE + r"\s*(?:[–−-]|do)\s*" + DATE, re.I)
 LABEL = re.compile(r"red\s+vo[žz]nje|va[žz]i\s+od|timetable", re.I)
 
 
+NORTH_PDF = f"https://www.srbvoz.rs/wp-content/redvoznje/{NORTH}"
+MAIN_SOURCES = {
+    "uvod.pdf": "Srbija Voz passenger timetable catalogue",
+    NORTH: "Belgrade–Petrovaradin–Novi Sad TPS–Subotica",
+    "bg_ml_lp_st_ni.pdf": "Belgrade–Lapovo–Niš",
+}
+
+
+def review_record(url, old, new, target):
+    change_kind = change(old, new)
+    ranges = new.get("ranges", [])
+    previous_ranges = (old or {}).get("ranges", [])
+    row = {"url": url, "change": change_kind, "validity": validity(new, target),
+           "ranges": ranges, "previous_ranges": previous_ranges}
+    name = urlsplit(url).path.rsplit("/", 1)[-1]
+    if name in MAIN_SOURCES:
+        row["corridor"] = MAIN_SOURCES[name]
+    is_change = change_kind != "unchanged"
+    if is_change or (name in MAIN_SOURCES and row["validity"] != "target_within_printed_range_check_footnotes"):
+        if new["kind"] == "infrastructure_metadata":
+            action = "Compare the revised infrastructure book against a carrier publication; keep it provisional."
+        elif name == "uvod.pdf":
+            action = "Check the new catalogue year and route links; use the route PDFs for journey-level evidence."
+        elif row["validity"] == "target_within_printed_range_check_footnotes":
+            action = "Verify each direction, passenger boarding stops, and the exact weekend/holiday or date-specific footnotes before proposing import."
+        else:
+            action = "Do not extend planner coverage from this source; find an effective passenger timetable for the requested date."
+        row["review_action"] = action
+    return row
+
+
 def clean_url(url):
     parts = urlsplit(url)
     if parts.scheme != "https" or parts.netloc not in {"www.srbvoz.rs", "arhiva.infrazs.rs"}:
@@ -50,22 +81,33 @@ def fetch(url, *, head=False):
 
 
 def pdf_period(text):
-    # Only read labeled header ranges, not exceptions in calendar footnotes.
+    # Route PDFs often print standalone period dates at the foot of the final
+    # table sheet; do not mistake a numbered holiday/season footnote for those.
     ranges = set()
+
+    def add(row):
+        def parse(values):
+            day, month, year = values
+            month = int(month) if month.isdigit() else ROMAN.index(month.upper()) + 1
+            return date(int(year), month, int(day))
+        try:
+            first, last = parse(row[:3]), parse(row[3:])
+            if first <= last and (last - first).days <= 420:
+                ranges.add((first.isoformat(), last.isoformat()))
+        except ValueError:
+            pass
+
     for page in text.split("\f"):
-        header = " ".join(page.splitlines()[:12])
+        lines = page.splitlines()
+        header = " ".join(lines[:12])
         for label in LABEL.finditer(header):
             for row in RANGE.findall(header[label.end():label.end() + 100]):
-                def parse(values):
-                    day, month, year = values
-                    month = int(month) if month.isdigit() else ROMAN.index(month.upper()) + 1
-                    return date(int(year), month, int(day))
-                try:
-                    first, last = parse(row[:3]), parse(row[3:])
-                    if first <= last and (last - first).days <= 420:
-                        ranges.add((first.isoformat(), last.isoformat()))
-                except ValueError:
-                    pass
+                add(row)
+        if re.search(r"broj\s+voza", text, re.I):
+            for line in [line.strip() for line in lines if line.strip()][-6:]:
+                match = RANGE.fullmatch(line)
+                if match:
+                    add(match.groups())
     return sorted(ranges)
 
 
@@ -137,7 +179,8 @@ def get_pdf(url, *, catalog=False):
     # Layout, colors, and illustrations can change without changing this digest.
     words = " ".join(unicodedata.normalize("NFC", txt).split())
     state = {"kind": "operator_pdf", "sha256": sha256(payload).hexdigest(),
-             "text_sha256": sha256(words.encode()).hexdigest(), "ranges": pdf_period(txt)}
+             "text_sha256": sha256(words.encode()).hexdigest(),
+             "ranges": [list(period) for period in pdf_period(txt)]}
     return state, links
 
 
@@ -187,16 +230,18 @@ def main():
     previous = json.loads(args.state.read_text()) if args.state.exists() else {}
     staged = dict(previous)
     entries, errors = [], []
-    sources = {}
+    # Also check the north range daily. The separate pilot still handles its
+    # train-column differences only when the PDF bytes change.
+    sources = {NORTH_PDF: "operator_pdf"}
     try:
         catalog, links = get_pdf(OPERATOR, catalog=True)
         staged[OPERATOR] = catalog
-        entries.append({"url": OPERATOR, "change": change(previous.get(OPERATOR), catalog),
-                        "validity": validity(catalog, target), "ranges": catalog["ranges"]})
+        entries.append(review_record(OPERATOR, previous.get(OPERATOR), catalog, target))
         sources.update({url: "operator_pdf" for url in links})
-        for url in set(previous) - set(links) - {OPERATOR}:
+        for url in sorted(set(previous) - set(links) - {OPERATOR, NORTH_PDF}):
             if previous[url]["kind"] == "operator_pdf":
-                entries.append({"url": url, "change": "link_missing_from_operator_catalog"})
+                entries.append({"url": url, "change": "link_missing_from_operator_catalog",
+                                "review_action": "Find the replacement operator PDF before extending coverage."})
                 staged.pop(url, None)
     except (OSError, ValueError, subprocess.SubprocessError) as err:
         errors.append({"url": OPERATOR, "error": str(err)})
@@ -207,9 +252,10 @@ def main():
         index, _ = fetch(INFRA)
         links = archive_links(index.decode("utf-8", errors="replace"), args.today.year)
         sources.update({url: "infrastructure_metadata" for url in links})
-        for url in set(previous) - set(links):
+        for url in sorted(set(previous) - set(links)):
             if previous[url]["kind"] == "infrastructure_metadata":
-                entries.append({"url": url, "change": "link_missing_from_infrastructure_catalog"})
+                entries.append({"url": url, "change": "link_missing_from_infrastructure_catalog",
+                                "review_action": "Check whether a replacement infrastructure revision was published."})
                 staged.pop(url, None)
     except (OSError, ValueError) as err:
         errors.append({"url": INFRA, "error": str(err)})
@@ -229,16 +275,17 @@ def main():
             if error:
                 errors.append({"url": url, "error": error})
             else:
-                entries.append({"url": url, "change": change(previous.get(url), data),
-                                "validity": validity(data, target), "ranges": data.get("ranges", [])})
+                entries.append(review_record(url, previous.get(url), data, target))
                 staged[url] = data
 
     args.state.parent.mkdir(parents=True, exist_ok=True)
     fresh = args.state.with_suffix(".tmp")
     fresh.write_text(json.dumps(staged, sort_keys=True, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     fresh.replace(args.state)
+    queue = [record for record in entries if record.get("review_action")]
+    queue.sort(key=lambda record: ("corridor" not in record, record["change"] == "unchanged", record["url"]))
     report = {"checked_for": target, "changed_state": staged != previous, "documents": entries,
-              "unavailable": errors, "published": False}
+              "review_queue": queue, "unavailable": errors, "published": False}
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     return 0 if entries else 2
 

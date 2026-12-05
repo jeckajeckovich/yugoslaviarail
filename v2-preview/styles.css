@@ -269,3 +269,14 @@ input[type="date"] { font-variant-numeric: tabular-nums; }
 .journey-result-date { color: var(--muted); font-size: .88rem; }
 .journey-result-summary strong { font-variant-numeric: tabular-nums; font-weight: 700; }
 .journey-result-summary > span { font-size: .85rem; color: var(--muted); }
+
+.route-share { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .7rem; font-size: .88rem; }
+.route-share > label { flex-basis: 100%; }
+.route-share > label input { margin-top: .2rem; width: 100%; }
+.route-share button { border: 1px solid var(--border); background: var(--paper); color: var(--accent); padding: .4rem .65rem; }
+
+.day-return-times { max-width: 36rem; font-size: .88rem; }
+.day-return-times > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .35rem; padding-block: .18rem; }
+.day-return-times dt { color: var(--muted); }
+.day-return-times dd { margin: 0; font-weight: 670; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.explore-destination .journey-details h5 { font-size: .88rem; margin: .65rem 0 .25rem; }

@@ -20,6 +20,40 @@ class SourceMonitorTest(TestCase):
         self.assertEqual(src.pdf_period(body), [
             ("2025-12-14", "2026-12-12"), ("2026-12-13", "2027-12-11")])
 
+    def test_footer_period_is_recognized_not_numbered_footnote(self):
+        body = ("Zemun - Beograd centar - Niš\nBroj voza 2903\n"
+                "❶ 13. XII 2026. - 11. XII 2027.\n"
+                "                  14. XII 2025 - 12. XII 2026")
+        self.assertEqual(src.pdf_period(body), [("2025-12-14", "2026-12-12")])
+
+    def test_cached_ranges_do_not_trigger_phantom_changes(self):
+        body = "Važi od 14.XII 2025. do 12.XII 2026. godine"
+        with mock.patch.object(src, "fetch", return_value=(b"%PDF-test", {})), \
+             mock.patch.object(src, "poppler", return_value=body):
+            record, _ = src.get_pdf(src.OPERATOR)
+        cached = json.loads(json.dumps(record))
+        self.assertEqual(src.change(cached, record), "unchanged")
+        self.assertEqual(record["ranges"], [["2025-12-14", "2026-12-12"]])
+
+    def test_primary_corridor_without_february_coverage_is_reviewable(self):
+        data = {"kind": "operator_pdf", "ranges": [["2025-12-14", "2026-12-12"]],
+                "sha256": "a", "text_sha256": "b"}
+        result = src.review_record(src.NORTH_PDF, data, data, "2027-02-28")
+        self.assertEqual(result["change"], "unchanged")
+        self.assertEqual(result["validity"], "target_outside_printed_ranges")
+        self.assertIn("Do not extend", result["review_action"])
+        self.assertEqual(result["ranges"], result["previous_ranges"])
+
+    def test_current_period_still_needs_footnotes_and_boarding_check(self):
+        old = {"kind": "operator_pdf", "ranges": [["2025-12-14", "2026-12-12"]],
+               "sha256": "a", "text_sha256": "b"}
+        data = {"kind": "operator_pdf", "ranges": [["2026-12-13", "2027-12-11"]],
+                "sha256": "c", "text_sha256": "d"}
+        result = src.review_record(href("bg_ml_lp_st_ni"), old, data, "2027-02-28")
+        self.assertEqual(result["previous_ranges"], old["ranges"])
+        self.assertIn("boarding stops", result["review_action"])
+        self.assertIn("holiday", result["review_action"])
+
     def test_ambiguous_and_expired_ranges(self):
         pdf = {"kind": "operator_pdf", "ranges": [
             ["2025-12-14", "2026-12-12"], ["2026-12-13", "2027-12-11"]]}

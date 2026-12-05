@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/v2-preview/locale.css?v=prod1">
-  <link rel="stylesheet" href="/v2-preview/styles.css?v=prod1">
+  <link rel="stylesheet" href="/v2-preview/styles.css?v=day1">
 </head>
 <body>
   <a class="skip-link" href="#planner-heading">Skip to planner</a>
@@ -80,6 +80,11 @@
           <p id="data-load-status" role="status">Loading timetable…</p>
           <noscript><p>Stations and dates require JavaScript.</p></noscript>
           <p id="timetable-coverage" class="coverage-note" hidden></p>
+          <div id="route-share" class="route-share" hidden>
+            <button type="button" id="copy-route-link">Copy route link</button>
+            <span id="route-share-status" role="status"></span>
+            <label id="route-share-manual" hidden>Route link <input id="route-share-url" type="url" readonly></label>
+          </div>
           <article class="journey-result" aria-live="polite"></article>
         </section>
         <section class="explore-tab hidden" data-panel="explore">
@@ -87,8 +92,9 @@
           <div class="explore-filter-grid" aria-label="City discovery filters">
             <label for="explore-station"><span>Starting city</span><select id="explore-station" required></select></label>
             <label for="explore-date"><span>Travel date</span><input id="explore-date" type="date" required /></label>
-            <label for="explore-transfer-limit"><span>Transfer limit</span><select id="explore-transfer-limit"><option value="0">Direct only</option><option value="1" selected>Max 1 transfer</option><option value="2">Max 2 transfers</option></select></label>
-            <label for="explore-time-limit"><span>Travel time</span><select id="explore-time-limit"><option value="120">2 hours</option><option value="240" selected>4 hours</option><option value="480">8 hours</option><option value="720">12 hours</option></select></label>
+            <label for="explore-trip-mode"><span>Trip type</span><select id="explore-trip-mode"><option value="one-way" selected>One way</option><option value="return">Same-day return</option></select></label>
+            <label for="explore-transfer-limit"><span>Transfers each way</span><select id="explore-transfer-limit"><option value="0">Direct only</option><option value="1" selected>Max 1 transfer</option><option value="2">Max 2 transfers</option></select></label>
+            <label for="explore-time-limit"><span>Travel time each way</span><select id="explore-time-limit"><option value="120">2 hours</option><option value="240" selected>4 hours</option><option value="480">8 hours</option><option value="720">12 hours</option></select></label>
             <button id="run-reachability" type="button" disabled>Find places to visit</button>
           </div>
           <article class="explore-result" aria-live="polite"></article>
@@ -133,7 +139,7 @@
       <a href="https://srbijavoz.rs/">Srbija Voz</a>
     </footer>
   </main>
-  <script type="module" src="/v2-preview/locale.mjs?v=prod1"></script>
-  <script type="module" src="/v2-preview/app.js?v=prod1"></script>
+  <script type="module" src="/v2-preview/locale.mjs?v=day1"></script>
+  <script type="module" src="/v2-preview/app.js?v=day1"></script>
 </body>
 </html>

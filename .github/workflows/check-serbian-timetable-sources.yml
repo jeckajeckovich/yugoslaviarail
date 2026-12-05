@@ -58,11 +58,23 @@ jobs:
             echo 'Validity dates are document headers, not verified operation of individual trains.'
             echo 'No timetable was imported or published.'
             echo
+            jq -r '
+              def periods: if length == 0 then "not stated" else map(join(" to ")) | join(", ") end;
+              "Target journey date: **" + .checked_for + "**", "",
+              "#### Review candidates",
+              (if (.review_queue | length) == 0 then "Nothing new to review." else
+                (.review_queue[] |
+                 "- [" + (.corridor // (.url | split("/") | last)) + "](" + .url + ") — " +
+                 (.change | gsub("_"; " ")) + ". **Printed period:** " + ((.ranges // []) | periods) +
+                 " (previously " + ((.previous_ranges // []) | periods) + "). " + .review_action)
+               end), "",
+              "#### Full diagnostic report", ""
+            ' "$report"
             echo '~~~json'
             cat "$report"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
-          if jq -e '[.documents[] | select(.change != "unchanged" or .validity == "target_outside_printed_ranges" or .validity == "validity_not_machine_readable")] | length > 0' "$report" >/dev/null; then
+          if jq -e '.review_queue | length > 0' "$report" >/dev/null; then
             echo '::warning::One or more official sources changed or do not have readable coverage for the target date. See the step summary.'
           fi
           if jq -e '.unavailable | length > 0' "$report" >/dev/null; then

@@ -11,6 +11,11 @@ try {
 
 const literal = new Map(Object.entries({
   'Language': 'Jezik',
+  'Copy route link': 'Kopiraj link za putovanje',
+  'Route link': 'Link za putovanje',
+  'Link copied.': 'Link je kopiran.',
+  'Select and copy the link.': 'Označite i kopirajte link.',
+
   'Intermediate stops': 'Usputne stanice',
   'Past date. This timetable is for reference, not current travel.': 'Izabrani datum je prošao. Red vožnje je arhivski.',
   'seasonal Sarajevo ↔ Ploče (Croatia), when a dated timetable is available.': 'sezonski voz Sarajevo ↔ Ploče (Hrvatska), kada je dostupan red vožnje za izabrani datum.',
@@ -35,6 +40,18 @@ const literal = new Map(Object.entries({
   'Other trains may be missing from the data.': 'Moguće je da podaci ne obuhvataju sve vozove.',
   'The timetable could not be searched. Try again.': 'Pretraga reda vožnje nije uspela. Pokušajte ponovo.',
   'Search incomplete. Other routes may be available.': 'Pretraga nije završena. Moguće su i druge veze.',
+  'Trip type': 'Vrsta putovanja',
+  'One way': 'U jednom smeru',
+  'Same-day return': 'Povratak istog dana',
+  'Travel time each way': 'Trajanje po smeru',
+  'Transfers each way': 'Presedanja po smeru',
+  'Outbound and return details': 'Detalji polaska i povratka',
+  'Outbound': 'Odlazak',
+  'Return': 'Povratak',
+  'Time between trains at the destination': 'Vreme između vozova na odredištu',
+  'Latest return in loaded timetable': 'Najkasniji povratak u učitanom redu vožnje',
+  'No same-day return found': 'Nema pronađenog povratka istog dana',
+  'Return to your starting station before midnight. Limits apply each way and include transfer waits. Allow at least 30 minutes at the destination station; walking time is not included.': 'Povratak na polaznu stanicu pre ponoći. Ograničenja su po smeru i uključuju čekanje na presedanje. Najmanje 30 minuta na odredišnoj stanici; pešačenje nije uračunato.',
   'One-way trips. Transfer waits included.': 'Putovanja u jednom smeru, sa uračunatim čekanjem na presedanje.',
   'Try again or change the filters.': 'Pokušajte ponovo ili promenite uslove pretrage.',
   'Train planner': 'Planer putovanja vozom',
@@ -300,7 +317,8 @@ function translatedPhrase(text) {
   if ((m = /^(\d+h\s*\d+m) · (Direct|\d+ transfers?)$/.exec(text))) return duration(m[1]) + ' · ' + translatedPhrase(m[2]);
   if ((m = /^(.+?) · (\d+) places? found within (.+)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + countForm(m[2], 'odredište', 'odredišta', 'odredišta') + ' u okviru ' + duration(m[3]);
   if ((m = /^(.+?) · (Scheduled times only; no live updates\.)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + translatedPhrase(m[2]);
-  if ((m = /^(.+?) · (No available timetable results|No places in this shortlist matched)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + translatedPhrase(m[2]);
+  if ((m = /^(.+?) · (\d+) same-day trips?$/.exec(text))) return weekdayDate(m[1]) + ' · ' + countForm(m[2], 'povratno putovanje istog dana', 'povratna putovanja istog dana', 'povratnih putovanja istog dana');
+  if ((m = /^(.+?) · (No available timetable results|No places in this shortlist matched|No same-day return found)$/.exec(text))) return weekdayDate(m[1]) + ' · ' + translatedPhrase(m[2]);
   if ((m = /^(Stops checked|Routes found|Possible next trains): (\d+)$/.exec(text))) return literal.get(m[1]+':') + ' ' + m[2];
   if (/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), \d{4}-\d{2}-\d{2}$/.test(text)) return weekdayDate(text);
   // Dates are presentation only. This path is never used for form values.

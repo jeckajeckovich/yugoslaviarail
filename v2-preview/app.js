@@ -1,3 +1,5 @@
+import { makeRouteLink, parseRouteLink } from './route-link.mjs?v=day1';
+import { buildSameDayRides, sameDayFrom } from './same-day-return.mjs?v=day1';
 import { loadTimetable } from './timetable-loader.mjs?v=prod1';
 import { enhanceStationSelects, focusStationCombobox, prepareStationComboboxSubmission, syncStationComboboxes } from './station-search.mjs?v=ux1';
 import { nearestBoxPoint, placeMapLabels } from './map-labels.mjs?v=ux1';
@@ -1478,6 +1480,80 @@ const clearExploreResult = () => {
   submit.disabled = !document.querySelector('#explore-station').value;
 };
 
+const minimumDayVisit = 30;
+const dayClock = (minutes) => padDatePart(Math.floor(minutes / 60)) + ':' + padDatePart(minutes % 60);
+
+const sameDayExploreNetwork = (dateValue) => {
+  const runs = [];
+  const previous = addDays(dateValue, -1);
+  for (const service of services) {
+    if (!serviceInNetworkScope(service, exploreNetworkScope)) continue;
+    const dayOffsets = [];
+    if (serviceOperatesOnDate(service, dateValue)) dayOffsets.push(0);
+    if (serviceOperatesOnDate(service, previous)) dayOffsets.push(-1440);
+    if (!dayOffsets.length) continue;
+    // GTFS may use hours >= 24. A clock-time-only midnight crossing is
+    // accepted only when the transition is plausibly late night to morning.
+    let anchor = 0;
+    const unroll = (value) => {
+      let minute = minutesFromMidnight(value);
+      if (minute === null || minute < 0) return null;
+      while (minute < anchor && anchor % 1440 >= 1080 && minute % 1440 < 360) minute += 1440;
+      if (minute < anchor) return null;
+      anchor = minute;
+      return minute;
+    };
+    const timed = [];
+    let invalid = false;
+    for (const stop of service.stops) {
+      const arr = stopArrival(stop), dep = stopDeparture(stop);
+      if (arr == null && dep == null) {
+        const last = timed.at(-1);
+        // A gap cannot be used for continuation, matching the main planner.
+        if (last) last.breakAfter = true;
+        continue;
+      }
+      const arrivalMinutes = unroll(arr ?? dep), departureMinutes = unroll(dep ?? arr);
+      if (arrivalMinutes === null || departureMinutes === null) {
+        invalid = true;
+        break;
+      }
+      timed.push({ stop, arrivalMinutes, departureMinutes });
+    }
+    if (invalid) continue;
+    for (const dayOffset of dayOffsets) {
+      let stops = [];
+      for (const event of timed) {
+        const arrivalMinutes = event.arrivalMinutes + dayOffset;
+        const departureMinutes = event.departureMinutes + dayOffset;
+        stops.push({
+          station: event.stop.station,
+          arrival: dayClock(event.arrivalMinutes), departure: dayClock(event.departureMinutes),
+          arrivalMinutes, departureMinutes,
+          canBoard: passengerStopAllowed(event.stop, 'pickup_type', dateValue),
+          canLeave: passengerStopAllowed(event.stop, 'drop_off_type', dateValue)
+        });
+        if (event.breakAfter) {
+          if (stops.length > 1) runs.push({ service, stops });
+          stops = [];
+        }
+      }
+      if (stops.length > 1) runs.push({ service, stops });
+    }
+  }
+  return buildSameDayRides(runs);
+};
+
+const dayTripSort = (a, b) => b.visitMinutes - a.visitMinutes
+  || a.route.elapsedMinutes + a.returnTrip.elapsedMinutes - b.route.elapsedMinutes - b.returnTrip.elapsedMinutes
+  || a.route.transfers + a.returnTrip.transfers - b.route.transfers - b.returnTrip.transfers;
+const renderSameDayDetails = (outbound, back, dateValue) => `
+  <details class="journey-details">
+    <summary>Outbound and return details</summary>
+    <h5>Outbound</h5><div class="journey-timeline">${renderJourneyTimeline(outbound, dateValue)}</div>
+    <h5>Return</h5><div class="journey-timeline">${renderJourneyTimeline(back, dateValue)}</div>
+  </details>`;
+
 const runUnifiedReachability = async () => {
   if (!prepareStationComboboxSubmission('explore-station')) return;
   const request = ++exploreScanVersion;
@@ -1487,6 +1563,7 @@ const runUnifiedReachability = async () => {
   const dateValue = document.querySelector('#explore-date').value;
   const maxTransfers = Number(document.querySelector('#explore-transfer-limit').value);
   const maxMinutes = Number(document.querySelector('#explore-time-limit').value);
+  const dayTrip = document.querySelector('#explore-trip-mode').value === 'return';
   if (!origin || !/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
     exploreResult.innerHTML = '<p>Choose a city and a valid date.</p>';
     return;
@@ -1504,10 +1581,29 @@ const runUnifiedReachability = async () => {
   try {
     await yieldToBrowser();
     if (!stillCurrent()) return;
+    const sameDayPairs = new Map();
+    if (dayTrip) {
+      const graph = sameDayExploreNetwork(dateValue);
+      for (const from of originStops) {
+        sameDayPairs.set(from, sameDayFrom(graph, from, {
+          maxTransfers, maxMinutes, transferBuffer: transferBufferMinutes, minimumVisitMinutes: minimumDayVisit
+        }));
+        await yieldToBrowser();
+        if (!stillCurrent()) return;
+      }
+    }
     for (const city of exploreCities.filter((entry) => entry !== origin)) {
       let best;
       const destinationStops = exploreMatchingStops(city, stations);
       for (const from of originStops) for (const to of destinationStops) {
+        if (dayTrip) {
+          const pair = sameDayPairs.get(from)?.get(to);
+          if (pair) {
+            const match = { city, from, to, route: pair.outbound, returnTrip: pair.returnTrip, visitMinutes: pair.visitMinutes, dateValue };
+            if (!best || dayTripSort(match, best) < 0) best = match;
+          }
+          continue;
+        }
         const journeys = await findJourneyOptions(from, to, 4, { dateValue, networkScope: exploreNetworkScope, maxTransfers, maxJourneyMinutes: maxMinutes, collectStats: false });
         if (!stillCurrent()) return;
         for (const route of journeys) {
@@ -1520,28 +1616,36 @@ const runUnifiedReachability = async () => {
       await yieldToBrowser();
       if (!stillCurrent()) return;
     }
-    exploreJourneys = found.sort(exploreSort);
+    exploreJourneys = found.sort(dayTrip ? dayTripSort : exploreSort);
     renderExploreMap(exploreJourneys[0]?.from || originStops[0], exploreJourneys);
     const cityHeading = exploreEscape(cityName);
     const dateHeading = displayJourneyDate(dateValue);
     const shown = exploreJourneys.length;
     const resultCount = shown
-      ? `${shown} ${shown === 1 ? 'place' : 'places'} found within ${durationLabel(maxMinutes)}`
-      : coverage ? 'No available timetable results' : 'No places in this shortlist matched';
+      ? dayTrip ? `${shown} ${shown === 1 ? 'same-day trip' : 'same-day trips'}` : `${shown} ${shown === 1 ? 'place' : 'places'} found within ${durationLabel(maxMinutes)}`
+      : dayTrip ? 'No same-day return found' : coverage ? 'No available timetable results' : 'No places in this shortlist matched';
     exploreResult.innerHTML = `
       <h3>From ${cityHeading}</h3>
       <p class="explore-summary">${dateHeading} · ${resultCount}</p>
       ${coverage}
-      ${shown ? '<p class="explore-note">One-way trips. Transfer waits included.</p>' : coverage ? '' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
+      ${dayTrip
+        ? '<p class="explore-note">Return to your starting station before midnight. Limits apply each way and include transfer waits. Allow at least 30 minutes at the destination station; walking time is not included.</p>'
+        : shown ? '<p class="explore-note">One-way trips. Transfer waits included.</p>' : ''}
+      ${!shown && !coverage ? '<p>Try a different date, a longer journey, or more transfers.</p>' : ''}
       ${shown ? sourceGuide : ''}
       ${coverage ? '' : '<p class="explore-note">A missing result can also mean incomplete timetable coverage.</p>'}
-      <ul class="explore-destinations">${exploreJourneys.map(({ city, from, to, route }, i) => `
+      <ul class="explore-destinations">${exploreJourneys.map(({ city, from, to, route, returnTrip, visitMinutes }, i) => `
         <li class="explore-destination">
-          <div class="explore-card-heading"><h4>${exploreEscape(city.name)}</h4><span>${durationLabel(route.elapsedMinutes)} · ${exploreTransfers(route.transfers)}</span></div>
+          <div class="explore-card-heading"><h4>${exploreEscape(city.name)}</h4><span>${returnTrip ? durationLabel(visitMinutes) : durationLabel(route.elapsedMinutes) + ' · ' + exploreTransfers(route.transfers)}</span></div>
           <p>${exploreEscape(city.reason)}</p>
-          ${confidenceBadge(journeyConfidence(route.segments, dateValue))}
-          <p class="explore-rail"><strong>${exploreClock(route.firstDepartureMinutes)} → ${exploreClock(route.arrivalMinutes)}</strong><span>${exploreEscape(from)} → ${exploreEscape(to)}</span></p>
-          <button class="explore-route-button" type="button" data-explore-journey="${i}">See trains</button>
+          ${confidenceBadge(journeyConfidence([...route.segments, ...(returnTrip?.segments || [])], dateValue))}
+          ${returnTrip ? `<dl class="day-return-times">
+            <div><dt>Time between trains at the destination</dt><dd>${exploreClock(route.arrivalMinutes)} → ${exploreClock(returnTrip.firstDepartureMinutes)}</dd></div>
+            <div><dt>Latest return in loaded timetable</dt><dd>${exploreClock(returnTrip.firstDepartureMinutes)} → ${exploreClock(returnTrip.arrivalMinutes)}</dd></div>
+          </dl><p class="explore-rail">${exploreEscape(to)} → ${exploreEscape(from)}</p>
+            ${renderSameDayDetails(route, returnTrip, dateValue)}`
+            : `<p class="explore-rail"><strong>${exploreClock(route.firstDepartureMinutes)} → ${exploreClock(route.arrivalMinutes)}</strong><span>${exploreEscape(from)} → ${exploreEscape(to)}</span></p>
+               <button class="explore-route-button" type="button" data-explore-journey="${i}">See trains</button>`}
         </li>`).join('')}</ul>`;
   } catch (error) {
     if (!stillCurrent()) return;
@@ -1757,6 +1861,49 @@ const mergeServices = (baseServices, additionalServices) => {
   return merged;
 };
 
+const plannerRoute = () => ({
+  from: document.querySelector('#from-station').value,
+  to: document.querySelector('#to-station').value,
+  date: document.querySelector('#journey-date').value || todayIsoDate(),
+  international: document.querySelector('#include-international-services').checked
+});
+let shareUrl = null;
+const setRouteShare = (url = null) => {
+  shareUrl = url;
+  document.querySelector('#route-share').hidden = !url;
+  document.querySelector('#route-share-status').textContent = '';
+  document.querySelector('#route-share-manual').hidden = true;
+  document.querySelector('#route-share-url').value = url || '';
+};
+
+const openSharedRoute = () => {
+  const route = parseRouteLink(location.href);
+  if (!route) return;
+  const international = document.querySelector('#include-international-services');
+  const wasInternational = international.checked;
+  if (international.checked !== route.international) {
+    international.checked = route.international;
+    populatePlannerStations();
+    displayPlannerMode();
+  }
+  const from = document.querySelector('#from-station');
+  const to = document.querySelector('#to-station');
+  if (![...from.options].some(({ value }) => value === route.from)
+      || ![...to.options].some(({ value }) => value === route.to)) {
+    if (international.checked !== wasInternational) {
+      international.checked = wasInternational;
+      populatePlannerStations();
+      displayPlannerMode();
+    }
+    return;
+  }
+  from.value = route.from;
+  to.value = route.to;
+  document.querySelector('#journey-date').value = route.date;
+  syncStationComboboxes('from-station', 'to-station');
+  runJourneySearch();
+};
+
 const loadServices = async () => {
   const { base, calendar, manual, incomplete } = await loadTimetable(manualServiceSources);
   services = base;
@@ -1790,6 +1937,7 @@ const loadServices = async () => {
   } else {
     status.hidden = true;
   }
+  if (hasDatedServices) openSharedRoute();
 };
 
 const setSearchLoading = (isLoading) => {
@@ -1809,16 +1957,15 @@ const runJourneySearch = async () => {
   if (!prepareStationComboboxSubmission('from-station', 'to-station')) return;
   if (isJourneySearchRunning || document.querySelector('#from-station').options.length < 2) return;
   isJourneySearchRunning = true;
+  const params = plannerRoute();
+  const link = makeRouteLink(location.origin, params);
+  setRouteShare();
   setSearchLoading(true);
   await yieldToBrowser();
   try {
-    await renderJourneyResult(
-      document.querySelector('#from-station').value,
-      document.querySelector('#to-station').value,
-      document.querySelector('#journey-search-mode').value,
-      document.querySelector('#journey-date').value || todayIsoDate(),
-      selectedNetworkCoverage()
-    );
+    await renderJourneyResult(params.from, params.to,
+      document.querySelector('#journey-search-mode').value, params.date, selectedNetworkCoverage());
+    if (link && makeRouteLink(location.origin, plannerRoute()) === link) setRouteShare(link);
   } catch (error) {
     console.warn('Timetable search failed', error);
     currentJourneyOptions = [];
@@ -1906,7 +2053,7 @@ const attachUiHandlers = () => {
   });
   setAtlasSection('planner', { focus: false });
   document.querySelector('#run-reachability').addEventListener('click', runUnifiedReachability);
-  document.querySelectorAll('#explore-station, #explore-date, #explore-transfer-limit, #explore-time-limit').forEach((control) =>
+  document.querySelectorAll('#explore-station, #explore-date, #explore-transfer-limit, #explore-time-limit, #explore-trip-mode').forEach((control) =>
     control.addEventListener('change', clearExploreResult));
   exploreResult.addEventListener('click', (event) => {
     const button = event.target.closest('[data-explore-journey]');
@@ -1950,6 +2097,28 @@ const attachUiHandlers = () => {
     syncStationComboboxes('from-station', 'to-station');
   });
   document.querySelector('#find-route-button').addEventListener('click', runJourneySearch);
+  for (const id of ['from-station', 'to-station', 'from-station-search', 'to-station-search', 'journey-date', 'include-international-services']) {
+    document.getElementById(id)?.addEventListener('input', () => setRouteShare());
+    document.getElementById(id)?.addEventListener('change', () => setRouteShare());
+  }
+  document.querySelector('#swap-stations').addEventListener('click', () => setRouteShare());
+  document.querySelector('#copy-route-link').addEventListener('click', async () => {
+    const url = shareUrl;
+    if (!url) return;
+    const status = document.querySelector('#route-share-status');
+    try {
+      await navigator.clipboard.writeText(url);
+      if (shareUrl === url) status.textContent = 'Link copied.';
+    } catch {
+      if (shareUrl !== url) return;
+      document.querySelector('#route-share-manual').hidden = false;
+      const input = document.querySelector('#route-share-url');
+      input.focus();
+      input.select();
+      status.textContent = 'Select and copy the link.';
+    }
+  });
+
   const stationCard = document.querySelector('.map-station-card');
   const stationName = document.querySelector('#map-station-name');
   let stationTrigger = null;
@@ -1966,6 +2135,7 @@ const attachUiHandlers = () => {
     const input = document.querySelector('#' + button.dataset.planStation + '-station');
     if (![...input.options].some((option) => option.value === stationName.textContent)) return;
     input.value = stationName.textContent;
+    setRouteShare();
     syncStationComboboxes(input.id);
     closeMapStation();
     setAtlasSection('planner', { focus: false });
