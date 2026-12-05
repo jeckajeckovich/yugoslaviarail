@@ -1,0 +1,83 @@
+name: Review Srbija Voz north timetable PDF
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-srbvoz-north-pdf.yml'
+      - 'tools/srbvoz_north_pdf.py'
+      - 'tools/test_srbvoz_north_pdf.py'
+  schedule:
+    - cron: '37 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: srbvoz-north-pdf-review
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SOURCE: https://www.srbvoz.rs/wp-content/redvoznje/bgcent_ns_su.pdf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the parser
+        run: python3 -B -m unittest discover -s tools -p 'test_srbvoz_north_pdf.py'
+      - name: Fetch and fingerprint the operator PDF
+        id: source
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 1 --max-time 35 --max-filesize 12000000 \
+            --output "$RUNNER_TEMP/srbvoz-north.pdf" "$SOURCE"
+          hash=$(sha256sum "$RUNNER_TEMP/srbvoz-north.pdf" | cut -d' ' -f1)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+      - name: Restore comparison fingerprints
+        id: unchanged
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/srbvoz-north-state.json
+          key: srbvoz-north-pdf-v1-${{ steps.source.outputs.hash }}
+          restore-keys: srbvoz-north-pdf-v1-
+      - name: Report unchanged PDF
+        if: steps.unchanged.outputs.cache-hit == 'true'
+        run: echo 'Same operator PDF as last check. No import or timetable change.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Extract changed timetable for review
+        id: parse
+        if: steps.unchanged.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install poppler-utils
+          fi
+          set +e
+          python3 -B tools/srbvoz_north_pdf.py "$RUNNER_TEMP/srbvoz-north.pdf" \
+            --state "$RUNNER_TEMP/srbvoz-north-state.json" > "$RUNNER_TEMP/srbvoz-north-report.json" 2>&1
+          code=$?
+          set -e
+          {
+            echo '### Belgrade–Novi Sad–Subotica: PDF timetable review'
+            echo 'New or first-seen PDF. Validate calendar footnotes before considering any import.'
+            echo
+            echo '~~~'
+            cat "$RUNNER_TEMP/srbvoz-north-report.json"
+            echo '~~~'
+            echo
+            echo 'No timetable data was published or replaced.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$code" == 0 ]]; then
+            echo 'save=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$code" == 2 ]]; then
+            echo '::notice::PDF layout or dates need manual review; saved timetable was not changed.'
+          else
+            exit "$code"
+          fi
+      - name: Save fingerprints only
+        if: steps.parse.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/srbvoz-north-state.json
+          key: srbvoz-north-pdf-v1-${{ steps.source.outputs.hash }}
