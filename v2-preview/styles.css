@@ -430,3 +430,17 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .explore-route-button { margin-top: 4px; min-height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--accent-dark); font-weight: 730; cursor: pointer; }
 
 .stations .main-station text { pointer-events: auto; }
+
+/* Explicitly separate the provenance of each leg from live train status. */
+.source-badge { display: inline-block; max-width: 100%; padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; font-size: .77rem; font-weight: 720; line-height: 1.4; overflow-wrap: anywhere; }
+.source-operator { background: #e5f3ec; color: #164e38; border-color: #adcbbb; }
+.source-mixed, .source-stored { background: #fff4d9; color: #624616; border-color: #ddc38a; }
+.source-unchecked { background: #f0ece9; color: #583f34; border-color: #d8c6bc; }
+.itinerary-source { margin: 6px 0; text-align: left; }
+.timeline-source { margin: 2px 0 8px 14px; text-align: left; }
+.timetable-source-guide { margin: 8px 0; font-size: .84rem; color: #3d5354; }
+.timetable-source-guide summary { cursor: pointer; color: #124e47; font-weight: 700; }
+.timetable-source-guide dl { margin: 6px 0; }
+.timetable-source-guide dt { margin: 6px 0 0; font-weight: 700; }
+.timetable-source-guide dd { margin: 1px 0; }
+.timetable-live-note, .timetable-unconfirmed { font-size: .86rem; color: #3d5354; }

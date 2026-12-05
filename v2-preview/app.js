@@ -1,3 +1,4 @@
+import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=confidence1';
 import { hasOperatorDates, matchesOperatorDate, operatorFallbackKey, transferBufferMinutes } from './timetable-validity.mjs';
 
 const transferHubs = new Set(['Beograd Centar', 'Beograd', 'Novi Sad', 'Stara Pazova', 'Lapovo', 'Kraljevo', 'Požega', 'Sarajevo', 'Doboj', 'Tuzla']);
@@ -1384,7 +1385,26 @@ const transferDuration = (segment, nextSegment) => {
   return minutesBetween(segment.arrival, nextSegment.departure, { allowOvernight: true });
 };
 
-const renderJourneyTimeline = (option) => option.segments.map((segment, segmentIndex) => {
+const confidenceLabels = {
+  operator: 'Operator timetable checked',
+  mixed: 'Partly checked',
+  stored: 'Saved data · not checked',
+  unchecked: 'Not verified'
+};
+const confidenceBadge = (kind) => `<span class="source-badge source-${kind}">${confidenceLabels[kind]}</span>`;
+const sourceGuide = `<details class="timetable-source-guide">
+  <summary>How to read these labels</summary>
+  <dl>
+    <div><dt>Operator timetable checked</dt><dd>Compared with a published operator schedule for the relevant date.</dd></div>
+    <div><dt>Partly checked</dt><dd>Some legs were checked; use the label next to each train.</dd></div>
+    <div><dt>Saved data · not checked</dt><dd>From the imported timetable, not rechecked against the operator.</dd></div>
+    <div><dt>Not verified</dt><dd>The source or operating dates have not been verified for this trip.</dd></div>
+  </dl>
+  <p>Timetable files are not automatically published. No live delay or cancellation data. Check with the operator before you travel.</p>
+</details>`;
+const missingCoverageNote = '<p class="timetable-unconfirmed">No matching timetable data for this route and date. That does not mean trains are cancelled.</p>';
+
+const renderJourneyTimeline = (option, dateValue) => option.segments.map((segment, segmentIndex) => {
   const nextSegment = option.segments[segmentIndex + 1];
   const transferMinutes = transferDuration(segment, nextSegment);
   const transferLabel = !Number.isFinite(transferMinutes) ? 'Wait unknown'
@@ -1406,6 +1426,7 @@ const renderJourneyTimeline = (option) => option.segments.map((segment, segmentI
     <div class="timeline-leg">
       <div class="timeline-stop timeline-origin"><time>${clock(segment.departure, segment.absoluteDepartureMinutes)}</time><strong>${segment.from}</strong></div>
       <div class="timeline-train"><span aria-hidden="true">↓</span><strong>Train ${train}</strong></div>
+      ${option.segments.length > 1 ? `<div class="timeline-source">${confidenceBadge(legConfidence(segment, dateValue))}</div>` : ''}
       <div class="timeline-stop timeline-destination"><time>${clock(segment.arrival, segment.absoluteArrivalMinutes)}</time><strong>${segment.to}</strong></div>
       ${nextSegment ? `<div class="timeline-transfer${tightConnection ? ' connection-tight' : ''}">
         <strong>Change at ${segment.to} · ${transferLabel}</strong>
@@ -1416,14 +1437,15 @@ const renderJourneyTimeline = (option) => option.segments.map((segment, segmentI
   `;
 }).join('');
 
-const renderJourneyOption = (option, index) => `
+const renderJourneyOption = (option, index, dateValue) => `
   <button class="journey-card itinerary-card${index === 0 ? ' selected' : ''}" type="button" data-option-index="${index}" aria-pressed="${index === 0}">
     <div class="itinerary-card-header">
       <h3>${journeyOptionTitle(index)}</h3>
       <span>${option.transfers === 0 ? 'Direct' : `${option.transfers} transfer${option.transfers === 1 ? '' : 's'}`}</span>
     </div>
+    <div class="itinerary-source">${confidenceBadge(journeyConfidence(option.segments, dateValue))}</div>
     <div class="journey-timeline">
-      ${renderJourneyTimeline(option)}
+      ${renderJourneyTimeline(option, dateValue)}
     </div>
     <dl class="itinerary-summary">
       <div><dt>Travel time</dt><dd>${durationLabel(option.totalMinutes)}</dd></div>
@@ -1561,11 +1583,13 @@ const runUnifiedReachability = async () => {
       <p class="explore-summary">${dateHeading} · ${resultCount}</p>
       ${coverage}
       ${shown ? '<p class="explore-note">One-way scheduled journeys. Transfer waits are included; time to and from stations is not.</p>' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
+      ${shown ? sourceGuide : ''}
       <p class="explore-note">A missing result can also mean incomplete timetable coverage.</p>
       <ul class="explore-destinations">${exploreJourneys.map(({ city, from, to, route }, i) => `
         <li class="explore-destination">
           <div class="explore-card-heading"><h4>${exploreEscape(city.name)}</h4><span>${durationLabel(route.elapsedMinutes)} · ${exploreTransfers(route.transfers)}</span></div>
           <p>${exploreEscape(city.reason)}</p>
+          ${confidenceBadge(journeyConfidence(route.segments, dateValue))}
           <p class="explore-rail"><strong>${exploreClock(route.firstDepartureMinutes)} → ${exploreClock(route.arrivalMinutes)}</strong><span>${exploreEscape(from)} → ${exploreEscape(to)}</span></p>
           <button class="explore-route-button" type="button" data-explore-journey="${i}">See trains</button>
         </li>`).join('')}</ul>`;
@@ -1599,7 +1623,7 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
   if (calendarInfo.activeServicesOnDate === 0) {
     const nearestDates = nearestAvailableDates(dateValue, 2, { networkScope });
     resultPanel.innerHTML = `
-      <p>No services are listed for this date in the loaded timetable.</p>
+      ${missingCoverageNote}
       ${typeof timetableCoverageNotice === 'function' ? timetableCoverageNotice(dateValue) : ''}
       ${routeDateSummary(calendarInfo, dateValue)}
       <p><strong>Nearest available service dates:</strong> ${nearestDates.length ? nearestDates.join(', ') : 'none found in the loaded calendar'}</p>
@@ -1639,7 +1663,7 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
   if (!currentJourneyOptions.length) {
     const limitMessage = lastJourneySearchStats?.truncated
       ? '<p>We could not find a route quickly enough.</p><p>Try another date, nearby stations, or a broader search.</p>'
-      : '<p>No journey found for this date.</p><p>Try another date or nearby stations.</p>';
+      : missingCoverageNote + '<p>Try another date or nearby stations.</p>';
     resultPanel.innerHTML = `
       ${limitMessage}
       ${typeof timetableCoverageNotice === 'function' ? timetableCoverageNotice(dateValue) : ''}
@@ -1658,7 +1682,9 @@ const renderJourneyResult = async (from, to, mode = 'fastest', dateValue = today
     ${timetableCoverageNotice(dateValue)}
     ${routeDateSummary(calendarInfo, dateValue)}
     ${searchStatsSummary()}
-    ${currentJourneyOptions.map(renderJourneyOption).join('')}
+    <p class="timetable-live-note">Scheduled times only; no live updates.</p>
+    ${sourceGuide}
+    ${currentJourneyOptions.map((option, index) => renderJourneyOption(option, index, dateValue)).join('')}
   `;
   serviceDetail.innerHTML = '<p>Journey highlighted. Select an option for alternate itineraries, or select an individual service card for its full stop list.</p>';
 };
