@@ -30,10 +30,18 @@ export function legConfidence(segment, dateValue) {
       && matchesOperatorDate(service, operatorDay(segment, dateValue))) return 'operator';
   if (service.source === 'infrastructure_timetable' &&
       matchesOperatorDate(service, operatorDay(segment, dateValue))) return 'planned';
-  // Spot-check only the exact section, date and times actually compared with Srbija Voz's PDF.
-  if (dateValue === '2026-12-11' && operatorDay(segment, dateValue) === dateValue
-      && service.train_number === 'Re 2121' && segment.from === 'Beograd centar' && segment.to === 'Valjevo'
-      && segment.departure === '07:09' && segment.arrival === '08:36') return 'operator';
+  // Spot-check only sections, dates and times actually compared with Srbija Voz's PDFs.
+  // December 6: bg_ml_lp_st_ni.pdf, pages 1–2 (both trains are unmarked in its service calendar).
+  const exactOperatorChecks = [
+    ['2026-12-06', 'Re 2903', 'Beograd centar', 'Niš', '07:30', '14:08'],
+    ['2026-12-06', 'Re 2905', 'Beograd centar', 'Niš', '13:39', '20:06'],
+    ['2026-12-06', 'B 691', 'Beograd centar', 'Niš', '15:40', '21:11'],
+    ['2026-12-11', 'Re 2121', 'Beograd centar', 'Valjevo', '07:09', '08:36']
+  ];
+  if (operatorDay(segment, dateValue) === dateValue &&
+      exactOperatorChecks.some(([date, number, from, to, departure, arrival]) =>
+        dateValue === date && service.train_number === number && segment.from === from && segment.to === to
+        && segment.departure === departure && segment.arrival === arrival)) return 'operator';
   return service.service_calendar_id ? 'stored' : 'unchecked';
 }
 

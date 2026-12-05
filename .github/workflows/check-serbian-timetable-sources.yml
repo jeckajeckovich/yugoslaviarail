@@ -1,0 +1,78 @@
+name: Review Serbian timetable sources
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Optional check date in YYYY-MM-DD (otherwise 14 days ahead)'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-serbian-timetable-sources.yml'
+      - 'tools/check_serbian_sources.py'
+      - 'tools/test_check_serbian_sources.py'
+  schedule:
+    - cron: '57 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: serbian-timetable-source-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test source checks
+        run: python3 -B -m unittest discover -s tools -p 'test_check_serbian_sources.py'
+      - name: Install PDF readers if needed
+        run: |
+          if ! command -v pdftotext >/dev/null || ! command -v pdfinfo >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install poppler-utils
+          fi
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/serbian-source-state.json
+          key: srbvoz-source-review-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: srbvoz-source-review-v1-
+      - name: Report official source changes and target-date coverage
+        id: check
+        env:
+          TARGET_DATE: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$TARGET_DATE" ]]; then args+=(--target "$TARGET_DATE"); fi
+          report="$RUNNER_TEMP/serbian-source-report.json"
+          set +e
+          python3 -B tools/check_serbian_sources.py --state "$RUNNER_TEMP/serbian-source-state.json" "${args[@]}" > "$report"
+          result=$?
+          set -e
+          if [[ ! -s "$report" ]]; then exit "$result"; fi
+          {
+            echo '### Official Serbian rail timetable source review'
+            echo 'Validity dates are document headers, not verified operation of individual trains.'
+            echo 'No timetable was imported or published.'
+            echo
+            echo '~~~json'
+            cat "$report"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if jq -e '[.documents[] | select(.change != "unchanged" or .validity == "target_outside_printed_ranges" or .validity == "validity_not_machine_readable")] | length > 0' "$report" >/dev/null; then
+            echo '::warning::One or more official sources changed or do not have readable coverage for the target date. See the step summary.'
+          fi
+          if jq -e '.unavailable | length > 0' "$report" >/dev/null; then
+            echo '::warning::Some official timetable sources could not be verified; prior successful fingerprints were retained.'
+          fi
+          if jq -e '.changed_state' "$report" >/dev/null; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
+          exit "$result"
+      - name: Save successful fingerprints (no PDFs or train rows)
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/serbian-source-state.json
+          key: srbvoz-source-review-v1-${{ github.run_id }}-${{ github.run_attempt }}

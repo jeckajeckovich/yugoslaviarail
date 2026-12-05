@@ -152,7 +152,7 @@ const literal = new Map(Object.entries({
   'Scheduled times only; no live updates.': 'Prikazano je planirano vreme, bez podataka uživo.',
   'Countries:': 'Države:',
   'Selected date:': 'Izabrani datum:',
-  'Trains checked:': 'Provereni vozovi:',
+  'Trains in loaded timetable:': 'Vozovi u učitanom redu vožnje:',
   'Nearest available service dates:': 'Najbliži datumi u učitanom redu vožnje:',
   'none found in the loaded calendar': 'nema ih u učitanom kalendaru',
   'Search details': 'Detalji pretrage',

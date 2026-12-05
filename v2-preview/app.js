@@ -1,6 +1,6 @@
 import { enhanceStationSelects, focusStationCombobox, prepareStationComboboxSubmission, syncStationComboboxes } from './station-search.mjs?v=ux1';
 import { nearestBoxPoint, placeMapLabels } from './map-labels.mjs?v=ux1';
-import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=month1';
+import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=feb1';
 import { hasOperatorDates, matchesOperatorDate, operatorFallbackKey, transferBufferMinutes } from './timetable-validity.mjs';
 
 const transferHubs = new Set(['Beograd Centar', 'Beograd', 'Novi Sad', 'Stara Pazova', 'Lapovo', 'Kraljevo', 'Požega', 'Sarajevo', 'Doboj', 'Tuzla']);
@@ -69,7 +69,7 @@ const manualServiceSources = [
   'data/manual/bosnia-fbih-sarajevo-capljina-corridor-summer-2026.json',
   'data/manual/bosnia-fbih-sarajevo-pazaric-corridor-summer-2026.json',
   'data/manual/operator-international-2026-12.json?v=beta3',
-  'data/manual/serbia-infrastructure-2027.json?v=month1'
+  'data/manual/serbia-infrastructure-2027.json?v=feb1'
 ];
 
 const loadVisitedSet = (key) => {
@@ -534,16 +534,23 @@ const calendarInfoForDate = (dateValue) => {
 };
 
 const nearestAvailableDates = (dateValue, limit = 2, { networkScope = defaultNetworkCoverage() } = {}) => {
-  if (!calendarDates.length) return [];
   const requested = gtfsDateKey(dateValue);
-  const serviceIdsForScope = new Set(services
-    .filter((service) => serviceInNetworkScope(service, networkScope))
-    .map((service) => service.service_calendar_id));
-  const candidates = [...new Set(calendarDates
+  const scopedServices = services.filter((service) => serviceInNetworkScope(service, networkScope));
+  const serviceIdsForScope = new Set(scopedServices.map((service) => service.service_calendar_id).filter(Boolean));
+  const dates = new Set(calendarDates
     .filter((entry) => String(entry.exception_type) === '1' && entry.date >= requested && serviceIdsForScope.has(entry.service_id))
-    .map((entry) => `${entry.date.slice(0, 4)}-${entry.date.slice(4, 6)}-${entry.date.slice(6, 8)}`))]
-    .sort()
-    .slice(0, limit);
+    .map((entry) => isoDateFromGtfsKey(entry.date)));
+  for (const service of scopedServices.filter(hasOperatorDates)) {
+    let matches = 0;
+    for (let day = dateValue > service.operating_from ? dateValue : service.operating_from;
+        day <= service.operating_until && matches < limit; day = addDays(day, 1)) {
+      if (serviceOperatesOnDate(service, day)) {
+        dates.add(day);
+        matches++;
+      }
+    }
+  }
+  const candidates = [...dates].sort().slice(0, limit);
   console.log('nearest available dates resolved', { requested: dateValue, networkScope, limit, candidates });
   return candidates;
 };
@@ -551,7 +558,7 @@ const nearestAvailableDates = (dateValue, limit = 2, { networkScope = defaultNet
 const routeDateSummary = (calendarInfo, dateValue) => `
   <div class="date-summary">
     <p><strong>Selected date:</strong> ${displayJourneyDate(dateValue)}</p>
-    <p><strong>Trains checked:</strong> ${calendarInfo.activeServicesOnDate}</p>
+    <p><strong>Trains in loaded timetable:</strong> ${calendarInfo.activeServicesOnDate}</p>
   </div>
 `;
 
@@ -1044,14 +1051,14 @@ const rankJourneyStates = (modeConfig) => (a, b) => modeConfig.rankBy === 'time'
 const daysBetweenDates = (fromDateValue, toDateValue) => Math.round((new Date(`${toDateValue}T00:00:00Z`) - new Date(`${fromDateValue}T00:00:00Z`)) / 86400000);
 const isoDateFromGtfsKey = (dateKey) => `${dateKey.slice(0, 4)}-${dateKey.slice(4, 6)}-${dateKey.slice(6, 8)}`;
 
-const operatingDeparture = (edge, minimumMinutes, dateValue, { firstLeg, sameRunDay, searchDays = 1 } = {}) => {
+const operatingDeparture = (edge, minimumMinutes, dateValue, { firstLeg, sameRunDay, searchDays = 1, runsOn = null } = {}) => {
   if (edge.departureMinutes === null || minimumMinutes === null) return null;
   const firstDay = sameRunDay ?? Math.ceil((minimumMinutes - edge.departureMinutes) / 1440);
   const lastDay = sameRunDay ?? (firstLeg ? firstDay : firstDay + searchDays);
   for (let runDay = firstDay; runDay <= lastDay; runDay += 1) {
     const departure = runDay * 1440 + edge.departureMinutes;
     if (departure < minimumMinutes || (firstLeg && departure >= 1440)) break;
-    if (serviceOperatesOnDate(edge.service, addDays(dateValue, runDay))) return { departure, runDay };
+    if (runsOn ? runsOn(edge.service, runDay) : serviceOperatesOnDate(edge.service, addDays(dateValue, runDay))) return { departure, runDay };
   }
   return null;
 };
@@ -1206,6 +1213,64 @@ const remainingTravelLowerBounds = (graph, destination) => {
   return minutes;
 };
 
+// Reverse scan over concrete train departures. This is an optimistic bound:
+// it allows all stops and zero-minute connections, so it cannot discard an
+// itinerary that meets the real boarding limits and transfer buffers.
+const remainingTimetableLowerBound = (graph, destination, runsOn, horizon) => {
+  const events = [];
+  for (const edges of graph.values()) for (const edge of edges) {
+    const firstDay = Math.ceil(-edge.departureMinutes / 1440);
+    const lastDay = Math.floor((horizon - edge.departureMinutes - edge.travelMinutes) / 1440);
+    for (let day = firstDay; day <= lastDay; day += 1) {
+      if (!runsOn(edge.service, day)) continue;
+      const departure = edge.departureMinutes + day * 1440;
+      events.push({ from: edge.from, to: edge.to, departure, arrival: departure + edge.travelMinutes });
+    }
+  }
+  events.sort((a, b) => b.departure - a.departure);
+  const records = new Map();
+  const earliest = (station, minute) => {
+    if (station === destination) return minute;
+    const list = records.get(station);
+    if (!list?.length) return Infinity;
+    let start = 0, end = list.length;
+    while (start < end) {
+      const mid = (start + end) >> 1;
+      if (list[mid].departure >= minute) start = mid + 1;
+      else end = mid;
+    }
+    return start ? list[start - 1].arrival : Infinity;
+  };
+  const relax = (event) => {
+    const arrival = earliest(event.to, event.arrival);
+    const list = records.get(event.from);
+    if (!Number.isFinite(arrival) || (list && list.at(-1).arrival <= arrival)) return false;
+    if (!list) records.set(event.from, [{ departure: event.departure, arrival }]);
+    else if (list.at(-1).departure === event.departure) list.at(-1).arrival = arrival;
+    else list.push({ departure: event.departure, arrival });
+    return true;
+  };
+  for (let i = 0; i < events.length;) {
+    let j = i + 1;
+    while (j < events.length && events[i].departure === events[j].departure) j += 1;
+    let hasZeroMinuteEdge = false;
+    for (let k = i; k < j; k += 1) {
+      relax(events[k]);
+      if (events[k].departure === events[k].arrival) hasZeroMinuteEdge = true;
+    }
+    // A timetable may give adjacent stops the same rounded minute.
+    if (hasZeroMinuteEdge) {
+      let changed;
+      do {
+        changed = false;
+        for (let k = i; k < j; k += 1) if (events[k].departure === events[k].arrival && relax(events[k])) changed = true;
+      } while (changed);
+    }
+    i = j;
+  }
+  return earliest;
+};
+
 // Min-heap avoids sorting the entire frontier on each mobile rendering tick.
 const journeyQueue = (compare) => {
   const heap = [];
@@ -1253,26 +1318,75 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
     maxTransfers: Math.min(baseConfig.maxTransfers, maxTransfers),
     maxJourneyMinutes: Math.min(baseConfig.maxJourneyMinutes, maxJourneyMinutes)
   };
-  const previousDate = addDays(dateValue, -1);
-  const followingDate = addDays(dateValue, 1);
+  const dates = new Map([[0, dateValue]]);
+  const dateAt = (n) => {
+    if (!dates.has(n)) dates.set(n, addDays(dateValue, n));
+    return dates.get(n);
+  };
+  const operatingDays = new WeakMap();
+  const runsOn = (service, day) => {
+    if (!operatingDays.has(service)) operatingDays.set(service, new Map());
+    const cached = operatingDays.get(service);
+    if (!cached.has(day)) cached.set(day, serviceOperatesOnDate(service, dateAt(day)));
+    return cached.get(day);
+  };
+  const canLeave = (edge, arrival) => passengerStopAllowed(edge.toStop, 'drop_off_type', dateAt(Math.floor(arrival / 1440)));
+  const canBoard = (edge, departure) => passengerStopAllowed(edge.fromStop, 'pickup_type', dateAt(Math.floor(departure / 1440)));
   const graph = buildTimetableGraph({
     allowOvernight: modeConfig.allowOvernight,
     networkScope,
-    serviceFilter: (service) => serviceOperatesOnDate(service, dateValue)
-      || (modeConfig.allowOvernight && serviceOperatesOnDate(service, followingDate))
-      || (service.stops.some((stop) => (minutesFromMidnight(stopDeparture(stop)) ?? 0) >= 1440)
-          && serviceOperatesOnDate(service, previousDate))
+    serviceFilter: (service) => runsOn(service, 0)
+      || (modeConfig.allowOvernight && (runsOn(service, 1) ||
+        (modeConfig.maxJourneyMinutes > 1440 && runsOn(service, 2))))
+      || (runsOn(service, -1) &&
+        service.stops.some((stop) => (minutesFromMidnight(stopDeparture(stop)) ?? 0) >= 1440))
   });
   const rank = rankJourneyStates(modeConfig);
   const bounds = remainingTravelLowerBounds(graph, to);
-  const estimate = (state) => state.elapsedMinutes + (bounds.get(state.station) ?? Infinity);
+  const earliestArrival = Number.isFinite(modeConfig.maxJourneyMinutes)
+    ? remainingTimetableLowerBound(graph, to, runsOn, 1440 + modeConfig.maxJourneyMinutes)
+    : null;
+  const remainingEstimate = (station, arrival, firstDeparture) => earliestArrival
+    ? earliestArrival(station, arrival) - firstDeparture
+    : arrival - firstDeparture + (bounds.get(station) ?? Infinity);
+  const estimate = (state) => state.previousEdge
+    ? remainingEstimate(state.station, state.arrivalMinutes, state.firstDepartureMinutes)
+    : bounds.get(state.station) ?? Infinity;
   const queue = journeyQueue((a, b) => {
     const transfersFirst = modeConfig.rankBy === 'transfers' ? a.transfers - b.transfers : 0;
     return transfersFirst || estimate(a) - estimate(b) || rank(a, b);
   });
-  if (bounds.has(from)) queue.push({ station: from, previousEdge: null, serviceId: null, transfers: 0, stopCount: 0, elapsedMinutes: 0, arrivalMinutes: null, firstDepartureMinutes: null, edges: [], visited: new Set([visitKey(from, null, 0, modeConfig.allowStationRevisits)]) });
+  if (bounds.has(from) && (!earliestArrival || Number.isFinite(earliestArrival(from, 0)))) queue.push({ station: from, previousEdge: null, serviceId: null, transfers: 0, stopCount: 0, elapsedMinutes: 0, arrivalMinutes: null, firstDepartureMinutes: null, edges: [], trainPrefix: '' });
   const results = directJourneyOptions(graph, from, to, dateValue, modeConfig.maxJourneyMinutes).sort(rank).slice(0, limit);
   const signatures = new Set(results.map((option) => option.trainNumbers.join('|') + '|' + option.firstDepartureMinutes));
+  // At a concrete stop on the same train run, possible onward edges are identical.
+  // Keep the shortest copy of each equal prefix and enough distinct, non-dominated
+  // prefixes to preserve the requested number of alternative itineraries.
+  const frontier = new WeakMap();
+  const dominates = (a, b) => a.transfers <= b.transfers &&
+    a.firstDepartureMinutes >= b.firstDepartureMinutes &&
+    (a.transfers < b.transfers || a.firstDepartureMinutes > b.firstDepartureMinutes || a.stopCount <= b.stopCount);
+  const remember = (edge, runDay, candidate) => {
+    if (!frontier.has(edge)) frontier.set(edge, new Map());
+    const run = frontier.get(edge);
+    const prior = run.get(runDay) || [];
+    const betterPrefixes = new Set();
+    for (const seen of prior) {
+      if (!dominates(seen, candidate)) continue;
+      if (seen.trainPrefix === candidate.trainPrefix && seen.firstDepartureMinutes === candidate.firstDepartureMinutes) return false;
+      betterPrefixes.add(seen.trainPrefix + '|' + seen.firstDepartureMinutes);
+      if (betterPrefixes.size >= limit) return false;
+    }
+    const retained = prior.filter((seen) => {
+      if (seen.trainPrefix !== candidate.trainPrefix || seen.firstDepartureMinutes !== candidate.firstDepartureMinutes || !dominates(candidate, seen)) return true;
+      seen.superseded = true;
+      return false;
+    });
+    retained.push(candidate);
+    run.set(runDay, retained);
+    return true;
+  };
+
   let statesExplored = 0;
   let maxQueueSize = queue.size;
   let transfersUsed = 0;
@@ -1300,6 +1414,7 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
       }
       maxQueueSize = Math.max(maxQueueSize, queue.size);
       const state = queue.pop();
+      if (state.superseded) continue;
       statesExplored += 1;
       if (statesExplored % modeConfig.yieldEvery === 0) {
         const progress = {
@@ -1312,7 +1427,8 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
         onProgress?.(progress);
         await yieldToBrowser();
       }
-      if (state.station === to && state.edges.length && canLeaveEdge(state.previousEdge, dateValue, state.arrivalMinutes)) {
+      const mayAlight = !state.previousEdge || canLeave(state.previousEdge, state.arrivalMinutes);
+      if (state.station === to && state.edges.length && mayAlight) {
         const segments = groupEdgesIntoSegments(state.edges);
         const summary = journeySummary(state.edges, segments, { totalMinutes: state.elapsedMinutes, allowOvernight: modeConfig.allowOvernight });
         transfersUsed = Math.max(transfersUsed, summary.transfers);
@@ -1325,28 +1441,26 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
         }
         continue;
       }
+      const transferBuffer = state.previousEdge ? transferBufferMinutes(state.station) : 0;
       for (const edge of graph.get(state.station) || []) {
         if (!bounds.has(edge.to)) continue;
-        if (nowMs() - searchStartMs >= modeConfig.timeoutMs) {
-          discardedSearchLimit += queue.size;
-          truncated = true;
-          timedOut = true;
-          truncationReason = 'timeout';
-          break;
-        }
-        const nextTransfers = state.serviceId && state.serviceId !== edge.service.service_id ? state.transfers + 1 : state.transfers;
+        const sameTrain = state.previousEdge?.service === edge.service;
+        if (sameTrain && state.previousEdge.toStop !== edge.fromStop) continue;
+        if (!sameTrain && !mayAlight) continue;
+        const nextTransfers = state.previousEdge && !sameTrain ? state.transfers + 1 : state.transfers;
         if (nextTransfers > modeConfig.maxTransfers) {
           discardedTransferLimit += 1;
           continue;
         }
         if (state.previousEdge && state.arrivalMinutes === null) continue;
         const requiredDeparture = state.previousEdge
-          ? state.arrivalMinutes + (state.serviceId && state.serviceId !== edge.service.service_id ? transferBufferMinutes(edge.from) : 0)
+          ? state.arrivalMinutes + (sameTrain ? 0 : transferBuffer)
           : 0;
         const scheduled = operatingDeparture(edge, requiredDeparture, dateValue, {
           firstLeg: !state.previousEdge,
-          sameRunDay: state.serviceId === edge.service.service_id ? state.previousEdge?.runDay : undefined,
-          searchDays: modeConfig.allowOvernight ? 1 : 0
+          sameRunDay: sameTrain ? state.previousEdge.runDay : undefined,
+          searchDays: modeConfig.allowOvernight ? 1 : 0,
+          runsOn
         });
         if (!scheduled) {
           discardedCalendarFiltering += 1;
@@ -1354,25 +1468,21 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
         }
         const edgeDepartureMinutes = scheduled.departure;
         const edgeArrivalMinutes = edgeDepartureMinutes + edge.travelMinutes;
-        const changing = state.serviceId !== edge.service.service_id;
-        if (changing && (!canBoardEdge(edge, dateValue, edgeDepartureMinutes)
-          || (state.previousEdge && !canLeaveEdge(state.previousEdge, dateValue, state.arrivalMinutes)))) continue;
+        if (!sameTrain && !canBoard(edge, edgeDepartureMinutes)) continue;
         const firstDepartureMinutes = state.firstDepartureMinutes ?? edgeDepartureMinutes;
         if (firstDepartureMinutes === null) continue;
         const elapsedMinutes = edgeArrivalMinutes - firstDepartureMinutes;
-        if (elapsedMinutes < 0 || elapsedMinutes + bounds.get(edge.to) > modeConfig.maxJourneyMinutes) continue;
+        const estimatedElapsed = remainingEstimate(edge.to, edgeArrivalMinutes, firstDepartureMinutes);
+        if (elapsedMinutes < 0 || estimatedElapsed > modeConfig.maxJourneyMinutes) continue;
+        if (results.length === limit && modeConfig.rankBy === 'time' && estimatedElapsed > results.at(-1).elapsedMinutes) continue;
         if (queue.size >= modeConfig.maxQueueSize) {
           discardedSearchLimit += 1;
           truncated = true;
           truncationReason ||= 'queue-size';
           continue;
         }
-        const nextVisited = new Set(state.visited);
-        const nextVisitKey = visitKey(edge.to, edge.service.service_id, edgeArrivalMinutes, modeConfig.allowStationRevisits);
-        if (nextVisited.has(nextVisitKey)) continue;
-        nextVisited.add(nextVisitKey);
         const absoluteEdge = { ...edge, runDay: scheduled.runDay, absoluteDepartureMinutes: edgeDepartureMinutes, absoluteArrivalMinutes: edgeArrivalMinutes };
-        queue.push({
+        const next = {
           station: edge.to,
           previousEdge: absoluteEdge,
           serviceId: edge.service.service_id,
@@ -1382,8 +1492,9 @@ const findJourneyOptions = async (from, to, limit = 3, { serviceCalendarIds = nu
           arrivalMinutes: edgeArrivalMinutes,
           firstDepartureMinutes,
           edges: [...state.edges, absoluteEdge],
-          visited: nextVisited
-        });
+          trainPrefix: sameTrain ? state.trainPrefix : state.trainPrefix + '|' + (edge.service.train_number || '')
+        };
+        if (remember(edge, scheduled.runDay, next)) queue.push(next);
       }
     }
     if (queue.size && statesExplored >= modeConfig.maxStates) {
