@@ -11,6 +11,34 @@ try {
 
 const literal = new Map(Object.entries({
   'Language': 'Jezik',
+  "Rail updates": "Železničke vesti",
+  "Rail updates | JugoRail": "Železničke vesti | JugoRail",
+  "Last reviewed:": "Poslednja provera:",
+  "Service changes and new rail links, checked against operator or public authority notices. Updated by hand, not a live disruption feed.": "Izmene u saobraćaju i nove železničke veze prema obaveštenjima prevoznika ili nadležnih organa. Stranica se ažurira ručno, bez podataka uživo.",
+  "Timetables and service changes": "Redovi vožnje i izmene u saobraćaju",
+  "New and proposed links": "Nove i najavljene veze",
+  "Source": "Izvor",
+  "Skip to rail updates": "Pređi na železničke vesti",
+  "Coverage notice": "Napomena o pokrivenosti",
+  "Serbia: timetable change on 13 December": "Srbija: promena reda vožnje 13. decembra",
+  "The published 2025/26 passenger timetable runs through 12 December. On JugoRail, selected routes have provisional times from 13 December to 28 February; this is not full network coverage.": "Objavljeni putnički red vožnje za 2025/26. važi do 12. decembra. Na sajtu JugoRail pojedine linije imaju nepotvrđene polaske od 13. decembra do 28. februara. Podaci ne pokrivaju celu mrežu.",
+  "Station change": "Izmena na stanici",
+  "Novi Beograd: no passenger boarding or alighting through 31 December": "Novi Beograd: bez ulaska i izlaska putnika do 31. decembra",
+  "Srbija Voz lists Tošin bunar as the alternative stop. Check where your specific train calls before you travel.": "Srbija Voz navodi Tošin bunar kao zamensko stajalište. Pre putovanja proverite na kojim stanicama staje vaš voz.",
+  "Montenegro: Belgrade–Bar and domestic trains": "Crna Gora: Beograd–Bar i domaći vozovi",
+  "The night train is in JugoRail on dates with loaded data. For local trains on Bar–Podgorica–Bijelo Polje and Podgorica–Nikšić, use ŽPCG. The local network is not yet in our search.": "Noćni voz je dostupan u pretrazi za datume za koje su učitani podaci. Za lokalne vozove na linijama Bar–Podgorica–Bijelo Polje i Podgorica–Nikšić proverite ŽPCG. Domaća mreža još nije u našoj pretrazi.",
+  "Scheduled": "U redu vožnje",
+  "Subotica–Szeged stays in the timetable": "Subotica–Segedin ostaje u redu vožnje",
+  "MÁV lists the cross-border service in its timetable from 13 December. Coverage in JugoRail ends in Szeged; book onward travel separately.": "MÁV navodi ovu međunarodnu liniju u redu vožnje od 13. decembra. JugoRail pokriva putovanje do Segedina; nastavak putovanja planirajte odvojeno.",
+  "Announced": "Najavljeno",
+  "Belgrade–Zvornik Novi: announced for 13 December": "Beograd–Zvornik Novi: početak najavljen za 13. decembar",
+  "The terminal in Bosnia and Herzegovina is Zvornik Novi in Karakaj, not the Serbian station named Zvornik. The new service is not yet in JugoRail search.": "Krajnja stanica u Bosni i Hercegovini je Zvornik Novi u Karakaju, a ne stanica Zvornik u Srbiji. Nova linija još nije u pretrazi na sajtu JugoRail.",
+  "Dates not confirmed": "Datumi nisu potvrđeni",
+  "Sarajevo–Mostar–Ploče is a separate cross-border route": "Sarajevo–Mostar–Ploče je zasebna međunarodna linija",
+  "HŽPP lists autumn weekend trains through Mostar. Dates after the December timetable change are not confirmed here. There is no through rail connection from Zvornik Novi to this service.": "HŽPP navodi jesenje polaske vikendom preko Mostara. Datumi nakon decembarske promene reda vožnje nisu potvrđeni. Iz Zvornika Novog nema železničke veze do ove linije.",
+  "Planned": "U planu",
+  "Bosnia and Herzegovina–Croatia: proposed link via Volinja": "Bosna i Hercegovina–Hrvatska: najavljena veza preko Volinje",
+  "The railway operator expects a border link towards Volinja from February 2027. This is a separate project; no dated passenger timetable or through trip from Belgrade is confirmed here.": "Prevoznik očekuje pograničnu vezu prema Volinji od februara 2027. To je zaseban projekat. Nisu potvrđeni red vožnje sa datumima niti putovanje od Beograda u okviru te veze.",
   "Two decks · Switzerland": "Dva nivoa · Švajcarska",
   "Single-deck CRRC Tiger in Serbian Soko livery": "Jednospratni CRRC Tiger u bojama voza Soko",
   "One deck · China": "Jedan nivo · Kina",
@@ -426,6 +454,7 @@ export function setLanguage(language) {
   try { globalThis.localStorage?.setItem(preference, language); } catch { /* Optional. */ }
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language;
+    if (document.querySelector('#news-heading')) document.title = t('Rail updates | JugoRail', language);
     if (document.querySelector('#guide-heading')) document.title = t('Train guide | JugoRail', language);
     for (const button of languageButtons || []) button.setAttribute('aria-pressed', String(button.lang === language));
     if (document.body) translateTree(document.body);

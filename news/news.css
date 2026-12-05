@@ -1,0 +1,15 @@
+.board-brand { color: var(--ink); font-size: 1.5rem; font-weight: 720; letter-spacing: -.045em; text-decoration: none; margin-block: .65rem; }
+.updates-board { max-width: 57rem; margin-inline: auto; }
+.updates-board h1 { font-size: clamp(1.65rem, 4vw, 2.35rem); }
+.last-reviewed, .board-intro, .update-source { color: var(--muted); }
+.last-reviewed { font-variant-numeric: tabular-nums; font-size: .85rem; }
+.board-intro { max-width: 69ch; }
+.updates-section { margin-block-start: 1.5rem; }
+.updates-section h2 { margin-block-end: .35rem; font-size: 1.18rem; }
+.update-row { display: grid; gap: .18rem .9rem; padding-block: .68rem; border-top: 1px solid var(--border); }
+.update-row h3 { font-size: 1.06rem; }
+.update-status, .update-source { font-size: .83rem; }
+.update-status { font-weight: 650; color: var(--accent-dark); margin-block: 0; }
+.update-source { margin-block-end: 0; }
+.update-source a { display: inline-block; padding-block: .32rem; }
+@media (min-width: 36rem) { .update-row { grid-template-columns: 8.5rem minmax(0, 1fr); } }
