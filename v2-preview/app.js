@@ -1,4 +1,4 @@
-import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=confidence1';
+import { journeyConfidence, legConfidence } from './schedule-confidence.mjs?v=month1';
 import { hasOperatorDates, matchesOperatorDate, operatorFallbackKey, transferBufferMinutes } from './timetable-validity.mjs';
 
 const transferHubs = new Set(['Beograd Centar', 'Beograd', 'Novi Sad', 'Stara Pazova', 'Lapovo', 'Kraljevo', 'Požega', 'Sarajevo', 'Doboj', 'Tuzla']);
@@ -65,7 +65,8 @@ const manualServiceSources = [
   'data/manual/bosnia-fbih-visoko-sarajevo-corridor-summer-2026.json',
   'data/manual/bosnia-fbih-sarajevo-capljina-corridor-summer-2026.json',
   'data/manual/bosnia-fbih-sarajevo-pazaric-corridor-summer-2026.json',
-  'data/manual/operator-international-2026-12.json?v=beta3'
+  'data/manual/operator-international-2026-12.json?v=beta3',
+  'data/manual/serbia-infrastructure-2027.json?v=month1'
 ];
 
 const loadVisitedSet = (key) => {
@@ -457,7 +458,13 @@ const serviceOperatesOnDate = (service, dateValue) => {
   return gtfsServiceOperatesOnDate(service, dateValue);
 };
 
+const hasSerbiaPlanningData = (dateValue) => services.some(service =>
+  service.source === 'infrastructure_timetable' && matchesOperatorDate(service, dateValue));
+
 const timetableCoverageNotice = (dateValue) => {
+  if (hasSerbiaPlanningData(dateValue)) {
+    return '<p class="timetable-warning" role="status">Selected Serbian routes only. The new times come from the railway infrastructure timetable and are not yet confirmed by <a href="https://srbijavoz.rs/" target="_blank" rel="noopener">Srbija Voz</a>.</p>';
+  }
   if (!gtfsCoverageEnd) return '<p class="timetable-warning" role="status">The main timetable could not be loaded. Check with the operator.</p>';
   if (gtfsDateKey(dateValue) <= gtfsCoverageEnd) return '';
   return `<p class="timetable-warning" role="status">The main timetable only runs through <strong>${isoDateFromGtfsKey(gtfsCoverageEnd)}</strong>. Some operator schedules are separate. Missing results do not mean trains are cancelled.</p>`;
@@ -1388,6 +1395,7 @@ const transferDuration = (segment, nextSegment) => {
 const confidenceLabels = {
   operator: 'Operator timetable checked',
   mixed: 'Partly checked',
+  planned: 'Planned · not operator-confirmed',
   stored: 'Saved data · not checked',
   unchecked: 'Not verified'
 };
@@ -1396,6 +1404,7 @@ const sourceGuide = `<details class="timetable-source-guide">
   <summary>How to read these labels</summary>
   <dl>
     <div><dt>Operator timetable checked</dt><dd>Compared with a published operator schedule for the relevant date.</dd></div>
+    <div><dt>Planned · not operator-confirmed</dt><dd>At least one train comes from the <a href="https://arhiva.infrazs.rs/pristup-infrastrukturi/red_voznje-2/" target="_blank" rel="noopener">railway infrastructure timetable</a>. Check the times and operating days with Srbija Voz before travelling.</dd></div>
     <div><dt>Partly checked</dt><dd>Some legs were checked; use the label next to each train.</dd></div>
     <div><dt>Saved data · not checked</dt><dd>From the imported timetable, not rechecked against the operator.</dd></div>
     <div><dt>Not verified</dt><dd>The source or operating dates have not been verified for this trip.</dd></div>
@@ -1577,14 +1586,14 @@ const runUnifiedReachability = async () => {
     const shown = exploreJourneys.length;
     const resultCount = shown
       ? `${shown} ${shown === 1 ? 'place' : 'places'} found within ${durationLabel(maxMinutes)}`
-      : 'No places in this shortlist matched';
+      : coverage ? 'No available timetable results' : 'No places in this shortlist matched';
     exploreResult.innerHTML = `
       <h3>From ${cityHeading}</h3>
       <p class="explore-summary">${dateHeading} · ${resultCount}</p>
       ${coverage}
-      ${shown ? '<p class="explore-note">One-way scheduled journeys. Transfer waits are included; time to and from stations is not.</p>' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
+      ${shown ? '<p class="explore-note">One-way scheduled journeys. Transfer waits are included; time to and from stations is not.</p>' : coverage ? '' : '<p>Try a different date, a longer journey, or more transfers.</p>'}
       ${shown ? sourceGuide : ''}
-      <p class="explore-note">A missing result can also mean incomplete timetable coverage.</p>
+      ${coverage ? '' : '<p class="explore-note">A missing result can also mean incomplete timetable coverage.</p>'}
       <ul class="explore-destinations">${exploreJourneys.map(({ city, from, to, route }, i) => `
         <li class="explore-destination">
           <div class="explore-card-heading"><h4>${exploreEscape(city.name)}</h4><span>${durationLabel(route.elapsedMinutes)} · ${exploreTransfers(route.transfers)}</span></div>
@@ -1733,7 +1742,10 @@ const populateJourneySelectors = () => {
   const lastDatedService = datedEntries.at(-1);
   if (lastDatedService) {
     const date = lastDatedService.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-    coverage.textContent = 'Main timetable through ' + displayJourneyDate(date) + '. Some routes use separate dates.';
+    const plannedEnd = services.filter(service => service.source === 'infrastructure_timetable').map(service => service.operating_until).sort().at(-1);
+    coverage.textContent = 'Base timetable through ' + displayJourneyDate(date) + (plannedEnd
+      ? '. Selected Serbian routes have provisional times through ' + plannedEnd + '.'
+      : '. Some routes use separate dates.');
     coverage.hidden = false;
   }
   const stations = uniqueStations();

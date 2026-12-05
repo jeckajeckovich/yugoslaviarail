@@ -434,7 +434,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 /* Explicitly separate the provenance of each leg from live train status. */
 .source-badge { display: inline-block; max-width: 100%; padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; font-size: .77rem; font-weight: 720; line-height: 1.4; overflow-wrap: anywhere; }
 .source-operator { background: #e5f3ec; color: #164e38; border-color: #adcbbb; }
-.source-mixed, .source-stored { background: #fff4d9; color: #624616; border-color: #ddc38a; }
+.source-mixed, .source-stored, .source-planned { background: #fff4d9; color: #624616; border-color: #ddc38a; }
 .source-unchecked { background: #f0ece9; color: #583f34; border-color: #d8c6bc; }
 .itinerary-source { margin: 6px 0; text-align: left; }
 .timeline-source { margin: 2px 0 8px 14px; text-align: left; }

@@ -28,6 +28,8 @@ export function legConfidence(segment, dateValue) {
   const service = segment.service ?? {};
   if (service.source === 'operator_timetable' && officialSource(service.source_details?.url)
       && matchesOperatorDate(service, operatorDay(segment, dateValue))) return 'operator';
+  if (service.source === 'infrastructure_timetable' &&
+      matchesOperatorDate(service, operatorDay(segment, dateValue))) return 'planned';
   // Spot-check only the exact section, date and times actually compared with Srbija Voz's PDF.
   if (dateValue === '2026-12-11' && operatorDay(segment, dateValue) === dateValue
       && service.train_number === 'Re 2121' && segment.from === 'Beograd centar' && segment.to === 'Valjevo'
@@ -37,6 +39,7 @@ export function legConfidence(segment, dateValue) {
 
 export function journeyConfidence(segments, dateValue) {
   const qualities = segments.map(segment => legConfidence(segment, dateValue));
+  if (qualities.includes('planned')) return 'planned';
   const checked = qualities.filter(quality => quality === 'operator').length;
   return !qualities.length ? 'unchecked'
     : checked === qualities.length ? 'operator' : checked > 0 ? 'mixed'
